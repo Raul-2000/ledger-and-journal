@@ -127,13 +127,15 @@ const post=String.raw`
  try{
   if(window.testReloading){
    check(!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Session token absent immediately after reload');
-   try{await wait(()=>!$('cloud-account').hidden&&window.testCalls.some(c=>c.p==='/rest/v1/ledgers'))}catch(e){throw Error('Restore diagnostics: '+JSON.stringify({saved:!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),auth:document.body.dataset.auth,feedback:$('auth-feedback').textContent,calls:window.testCalls.map(c=>c.p),url:location.pathname+location.search+location.hash}))}
+   try{await wait(()=>!$('cloud-account').hidden&&$('cloud-status').textContent.includes('workspace is ready'))}catch(e){throw Error('Restore diagnostics: '+JSON.stringify({saved:!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),auth:document.body.dataset.auth,feedback:$('auth-feedback').textContent,calls:window.testCalls.map(c=>c.p),url:location.pathname+location.search+location.hash}))}
    check(window.testCalls.some(c=>c.p==='/auth/v1/token'&&c.body.refresh_token==='test-refresh'),'No refresh-token restoration');
    check(!window.testCalls.some(c=>c.p==='/auth/v1/token'&&c.body.password),'Password sent during reload');
    const stored=JSON.parse(localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'));
    check(stored.uid===window.testOwner&&!stored.password&&!!stored.refresh,'Incorrect stored session');
    const saved=await new Promise((resolve,reject)=>{const r=indexedDB.open('lj-cloud-device-keys-v1',1);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('keys','readonly'),q=tx.objectStore('keys').get(stored.sid);q.onsuccess=()=>resolve(q.result);tx.oncomplete=()=>db.close()}});
    check(saved?.key instanceof CryptoKey&&!saved.key.extractable&&saved.uid===stored.uid,'Persistent device chat key missing');
+   window.testMobileReady=true;await wait(()=>window.testMobileDone);
+   await new Promise(r=>setTimeout(r,150));
    $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
    check(!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Signout left refresh token');
    sessionStorage.removeItem('lj-smoke-reload');document.body.setAttribute('data-smoke','PASS');return;
@@ -354,7 +356,20 @@ async function browserTest(){
   assert(target,'Browser test page not found');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
-  let state;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
+  let state,mobileChecked=false;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent,mobileReady:window.testMobileReady})",returnByValue:true});state=r.result.value;if(state?.result)break;
+   if(state?.mobileReady&&!mobileChecked){mobileChecked=true;
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+    const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+    const a=await evaluate("(()=>{const n=document.querySelector('.mobile-bottom');return {visible:getComputedStyle(n).display==='grid',buttons:n.querySelectorAll('button').length,bottom:n.getBoundingClientRect().bottom,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,sidebar:getComputedStyle(document.querySelector('.app-nav')).display}})()");
+    assert(a.visible&&a.buttons===5&&Math.abs(a.bottom-844)<2&&a.scrollWidth<=390&&a.sidebar==='none','Mobile bottom navigation failed '+JSON.stringify(a));
+    await evaluate("document.getElementById('mobile-more').click();true");
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.app-nav')).display"),'grid');
+    await evaluate("document.querySelector('.mobile-bottom [data-page=ledgers]').click();true");await delay(250);
+    assert(await evaluate("!document.getElementById('page-ledgers').hidden&&document.body.dataset.mobileMenu==='closed'&&document.documentElement.scrollWidth<=390"),'Mobile ledger navigation failed');
+    await evaluate("window.testMobileDone=true");
+    console.log('390px signed-in mobile navigation passed.');
+   }
+   await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
   console.log('Browser smoke: password recovery, empty recovery response, password visibility, automatic media, download menu and previous collaboration passed.');
  }finally{socket?.close();proc.kill();server.close();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
