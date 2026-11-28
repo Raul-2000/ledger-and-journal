@@ -126,7 +126,8 @@ const post=String.raw`
  const $=id=>document.getElementById(id), check=(v,m)=>{if(!v)throw Error(m)}, wait=async(fn)=>{for(let i=0;i<300;i++){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timeout: '+$('cloud-status').textContent)};
  try{
   if(window.testReloading){
-   await wait(()=>$('cloud-status').textContent.includes('workspace is ready')&&!$('cloud-account').hidden);
+   check(!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Session token absent immediately after reload');
+   try{await wait(()=>!$('cloud-account').hidden&&window.testCalls.some(c=>c.p==='/rest/v1/ledgers'))}catch(e){throw Error('Restore diagnostics: '+JSON.stringify({saved:!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),auth:document.body.dataset.auth,feedback:$('auth-feedback').textContent,calls:window.testCalls.map(c=>c.p),url:location.pathname+location.search+location.hash}))}
    check(window.testCalls.some(c=>c.p==='/auth/v1/token'&&c.body.refresh_token==='test-refresh'),'No refresh-token restoration');
    check(!window.testCalls.some(c=>c.p==='/auth/v1/token'&&c.body.password),'Password sent during reload');
    const stored=JSON.parse(localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'));
@@ -328,6 +329,7 @@ const post=String.raw`
   check(!$('app-avatar').querySelector('img')&&!$('app-bio').value&&!$('app-dob').value&&document.body.dataset.wallpaper==='no','Logout left profile/appearance data');
   $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';$('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('cloud-status').textContent.includes('workspace is ready')&&!$('cloud-account').hidden);
   check(document.documentElement.dataset.theme==='dark'&&document.body.dataset.wallpaper==='yes'&&$('app-avatar').querySelector('img')&&$('app-dob').value==='2000-01-01','Saved account preferences did not reload');
+  check(!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Session missing before reload');
   sessionStorage.setItem('lj-smoke-reload','yes');location.reload();
  }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.stack||e.message);console.error(e)}
 })();
