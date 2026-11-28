@@ -10,6 +10,7 @@ const scripts = Array.from(src.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]
 assert.equal(scripts.length,3);
 for(const script of scripts){new vm.Script(script);assert(src.includes("'sha256-"+crypto.createHash('sha256').update(script).digest('base64')+"'"));}
 assert(!/localStorage\.|sessionStorage\.|sb_secret_/.test(src));
+const offline=fs.readFileSync('index.html','utf8');assert(offline.includes('href="https://raul-2000.github.io/ledger-and-journal/cloud.html"'));assert(offline.includes("connect-src 'none'"));
 console.log('JavaScript syntax, CSP and memory-only checks passed.');
 const pre=String.raw`
 window.testCalls=[];
@@ -86,7 +87,7 @@ const post=String.raw`
   check(window.testRevision===2&&!$('cloud-save').disabled&&$('ledger').textContent.includes('Conflict test'),'Conflict did not preserve local changes');
   window.testConflict=false;$('cloud-save').click();await wait(()=>window.testRevision===3&&$('app-sync-state').dataset.state==='saved');
   check(window.testContent.records.length===2,'Retry did not save preserved records');
-  document.querySelector('[data-ledger-tab=chat]').click();$('cloud-peer').value=window.testViewer;$('cloud-generate-key').click();$('cloud-message').value='private synthetic text';$('cloud-send').click();
+  document.querySelector('[data-ledger-tab=chat]').click();$('cloud-peer').value=window.testViewer;$('cloud-generate-key').click();$('cloud-message').value='private synthetic text';$('cloud-message').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
   await wait(()=>window.testRows.length===1&&$('cloud-messages').textContent.includes('private synthetic text'));
   check(window.testRows[0].body.startsWith('lj-e2ee-v1.'),'Encrypted envelope missing');
   check(!JSON.stringify(window.testRows).includes('private synthetic text'),'Plaintext uploaded');
@@ -102,7 +103,12 @@ const post=String.raw`
   $('app-search-results').querySelector('button').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));
   window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));await new Promise(r=>setTimeout(r,100));
   $('app-contacts').querySelector('button').click();await wait(()=>$('dm-crypto-status').dataset.state==='ready');await new Promise(r=>setTimeout(r,100));
-  $('dm-text').value='direct secret';$('dm-send').click();await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
+  $('dm-text').value='direct secret';
+  const shift=new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true,cancelable:true});$('dm-text').dispatchEvent(shift);
+  check(!shift.defaultPrevented&&window.testDirect.length===0,'Shift+Enter unexpectedly sends');
+  const enter=new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});$('dm-text').dispatchEvent(enter);
+  check(enter.defaultPrevented,'Enter not intercepted');
+  await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
   check(!JSON.stringify(window.testDirect).includes('direct secret'),'Direct message plaintext leak');
   
   check(window.testDirect[0].body.startsWith('lj-e2ee-v2.'),'Wrong automatic envelope version');
@@ -123,11 +129,19 @@ const post=String.raw`
   const reply=await subtle.encrypt({name:'AES-GCM',iv:riv,additionalData:aad2(window.testViewer,window.testOwner)},peerKey,enc.encode(JSON.stringify({body:'reply from independent peer',file:null,invite:null})));
   window.testDirect.push({id:'10000000-0000-4000-8000-000000000109',sender_id:window.testViewer,recipient_id:window.testOwner,body:'lj-e2ee-v2.'+b64(riv)+'.'+b64(reply),attachment_name:null,created_at:'2026-11-28T10:01:00Z'});
   $('app-message-refresh').click();await wait(()=>$('dm-history').textContent.includes('reply from independent peer'));
-  check($('dm-key').value==='','Manual key unexpectedly required');
+  window.testDirect.push({id:'10000000-0000-4000-8000-000000000199',sender_id:window.testViewer,recipient_id:window.testOwner,body:'lj-e2ee-v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',attachment_name:null,created_at:'2026-11-28T10:02:00Z'});
+  $('app-message-refresh').click();await new Promise(r=>setTimeout(r,400));await wait(()=>$('dm-crypto-status').dataset.state==='ready');
+  check($('dm-history').querySelectorAll('.chat-bubble').length===2,'Old manual-key message appeared');
+  check(!$('dm-key')&&!$('dm-legacy'),'Legacy controls still present');
+  Object.defineProperty(navigator,'onLine',{configurable:true,value:false});
+  $('dm-text').value='unsent offline draft';$('dm-text').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+  await new Promise(r=>setTimeout(r,100));
+  check(window.testDirect.length===3&&$('dm-text').value==='unsent offline draft','Offline Enter sent or cleared draft');
+  delete navigator.onLine; $('dm-text').value='';
   
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
-  check(!$('dm-key').value&&!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
+  check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
   check(!$('app-username').value,'Logout left username');
   document.body.setAttribute('data-smoke','PASS');
  }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.message);console.error(e)}
@@ -153,7 +167,7 @@ async function browserTest(){
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
   let state;for(let i=0;i<300;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: automatic two-party encryption, independently decrypted outgoing message and received reply; existing ledger workflows passed.');
+  console.log('Browser smoke: Enter-to-send, Shift+Enter, offline draft, hidden legacy history, automatic encryption and ledger workflows passed.');
  }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});
