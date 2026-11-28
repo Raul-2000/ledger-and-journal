@@ -1,0 +1,8 @@
+# Prevent accidental commits of private exports
+*.json
+*.csv
+*.xlsx
+*.pdf
+*.bak
+.env*
+backups/
