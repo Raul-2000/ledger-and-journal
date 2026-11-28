@@ -10,11 +10,11 @@ const src = fs.readFileSync('cloud.html', 'utf8');
 const scripts = Array.from(src.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]);
 assert.equal(scripts.length,3);
 for(const script of scripts){new vm.Script(script);assert(src.includes("'sha256-"+crypto.createHash('sha256').update(script).digest('base64')+"'"));}
-assert(!/localStorage\.|sessionStorage\.|sb_secret_/.test(src));
+assert(!/sb_secret_/.test(src));assert(src.includes('lj-cloud-session-v1:'));assert(src.includes('lj-cloud-device-keys-v1'));
 const offline=fs.readFileSync('index.html','utf8');assert(offline.includes('href="https://raul-2000.github.io/ledger-and-journal/cloud.html"'));assert(offline.includes("connect-src 'none'"));
-console.log('JavaScript syntax, CSP and memory-only checks passed.');
+console.log('JavaScript syntax, CSP and session storage checks passed.');
 const pre=String.raw`
-window.testCalls=[];
+window.testCalls=[];window.testReloading=sessionStorage.getItem('lj-smoke-reload')==='yes';
 window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];window.testHiddenChats=[];window.testPosts=[];window.testLikes=[];window.testComments=[];window.testMedia=new Map();window.testPostSeq=0;
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
@@ -125,6 +125,21 @@ const post=String.raw`
 (async()=>{
  const $=id=>document.getElementById(id), check=(v,m)=>{if(!v)throw Error(m)}, wait=async(fn)=>{for(let i=0;i<300;i++){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timeout: '+$('cloud-status').textContent)};
  try{
+  if(window.testReloading){
+   check(!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Session token absent immediately after reload');
+   try{await wait(()=>!$('cloud-account').hidden&&$('cloud-status').textContent.includes('workspace is ready'))}catch(e){throw Error('Restore diagnostics: '+JSON.stringify({saved:!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),auth:document.body.dataset.auth,feedback:$('auth-feedback').textContent,calls:window.testCalls.map(c=>c.p),url:location.pathname+location.search+location.hash}))}
+   check(window.testCalls.some(c=>c.p==='/auth/v1/token'&&c.body.refresh_token==='test-refresh'),'No refresh-token restoration');
+   check(!window.testCalls.some(c=>c.p==='/auth/v1/token'&&c.body.password),'Password sent during reload');
+   const stored=JSON.parse(localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'));
+   check(stored.uid===window.testOwner&&!stored.password&&!!stored.refresh,'Incorrect stored session');
+   const saved=await new Promise((resolve,reject)=>{const r=indexedDB.open('lj-cloud-device-keys-v1',1);r.onerror=()=>reject(r.error);r.onsuccess=()=>{const db=r.result,tx=db.transaction('keys','readonly'),q=tx.objectStore('keys').get(stored.sid);q.onsuccess=()=>resolve(q.result);tx.oncomplete=()=>db.close()}});
+   check(saved?.key instanceof CryptoKey&&!saved.key.extractable&&saved.uid===stored.uid,'Persistent device chat key missing');
+   window.testMobileReady=true;await wait(()=>window.testMobileDone);
+   await new Promise(r=>setTimeout(r,150));
+   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
+   check(!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Signout left refresh token');
+   sessionStorage.removeItem('lj-smoke-reload');document.body.setAttribute('data-smoke','PASS');return;
+  }
   check(document.querySelector('.shell').hidden,'Ledger visible before authentication');
   await wait(()=>$('cloud-reset-form').hidden===false);
   check(!$('auth-shell').hidden&&$('cloud-account').hidden&&!location.hash&&!location.search,'Recovery screen or URL cleanup failed');
@@ -279,6 +294,11 @@ const post=String.raw`
   postCard.scrollIntoView();await wait(()=>postCard.querySelector('.post-media-preview img'));await new Promise(r=>setTimeout(r,100));
   check(!postCard.textContent.includes('View photo')&&postCard.querySelector('.post-options button')?.textContent==='Download photo'&&!postCard.querySelector('.post-attachment button'),'Download placement or automatic preview failed');
   check(postCard.querySelector('.post-media-preview img').src.startsWith('blob:'),'Media not rendered privately');
+  const mediaUrl=postCard.querySelector('img[src^="blob:"]').src,mediaGets=window.testCalls.filter(c=>c.method==='GET'&&c.p.includes('/post-media/')).length;
+  document.querySelector('[data-page=home]').click();await wait(()=>!$('page-home').hidden);await new Promise(r=>setTimeout(r,150));
+  document.querySelector('[data-page=posts]').click();await wait(()=>!$('page-posts').hidden);await new Promise(r=>setTimeout(r,250));
+  check($('feed-list').querySelector('.post-media-preview img')?.src===mediaUrl,'Image DOM discarded on navigation');
+  check(window.testCalls.filter(c=>c.method==='GET'&&c.p.includes('/post-media/')).length===mediaGets,'Post photo downloaded again');
   [...postCard.querySelectorAll('button')].find(b=>b.textContent.includes('Like')).click();await wait(()=>postCard.textContent.includes('1 likes'));await new Promise(r=>setTimeout(r,100));
   [...postCard.querySelectorAll('button')].find(b=>b.textContent==='Comment').click();await wait(()=>$('post-comments-dialog').open);await new Promise(r=>setTimeout(r,100));
   $('post-comment-text').value='Test comment';$('post-comment-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('post-comment-list').textContent.includes('Test comment')&&postCard.textContent.includes('1 comments'));await new Promise(r=>setTimeout(r,100));$('post-comments-close').click();
@@ -303,6 +323,7 @@ const post=String.raw`
   [...$('contact-profile-details').querySelectorAll('button')].find(b=>b.textContent==='Add contact').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));await new Promise(r=>setTimeout(r,150));
   check(window.testContacts.some(c=>c.recipient_id===window.testStranger&&c.status==='pending'),'Public post friend request failed');
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
+  check(!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Logout retained browser session');
   check(!$('feed-list').textContent&&!$('me-list').textContent&&!$('post-view-content').textContent,'Logout retained social data');
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
@@ -310,7 +331,8 @@ const post=String.raw`
   check(!$('app-avatar').querySelector('img')&&!$('app-bio').value&&!$('app-dob').value&&document.body.dataset.wallpaper==='no','Logout left profile/appearance data');
   $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';$('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('cloud-status').textContent.includes('workspace is ready')&&!$('cloud-account').hidden);
   check(document.documentElement.dataset.theme==='dark'&&document.body.dataset.wallpaper==='yes'&&$('app-avatar').querySelector('img')&&$('app-dob').value==='2000-01-01','Saved account preferences did not reload');
-  document.body.setAttribute('data-smoke','PASS');
+  check(!!localStorage.getItem('lj-cloud-session-v1:dwclnbxglwtmzxvllboq'),'Session missing before reload');
+  sessionStorage.setItem('lj-smoke-reload','yes');location.reload();
  }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.stack||e.message);console.error(e)}
 })();
 `;
@@ -334,7 +356,20 @@ async function browserTest(){
   assert(target,'Browser test page not found');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
-  let state;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
+  let state,mobileChecked=false;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent,mobileReady:window.testMobileReady})",returnByValue:true});state=r.result.value;if(state?.result)break;
+   if(state?.mobileReady&&!mobileChecked){mobileChecked=true;
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+    const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+    const a=await evaluate("(()=>{const n=document.querySelector('.mobile-bottom');return {visible:getComputedStyle(n).display==='grid',buttons:n.querySelectorAll('button').length,bottom:n.getBoundingClientRect().bottom,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,sidebar:getComputedStyle(document.querySelector('.app-nav')).display}})()");
+    assert(a.visible&&a.buttons===5&&Math.abs(a.bottom-844)<2&&a.scrollWidth<=390&&a.sidebar==='none','Mobile bottom navigation failed '+JSON.stringify(a));
+    await evaluate("document.getElementById('mobile-more').click();true");
+    assert.equal(await evaluate("getComputedStyle(document.querySelector('.app-nav')).display"),'grid');
+    await evaluate("document.querySelector('.mobile-bottom [data-page=ledgers]').click();true");await delay(250);
+    assert(await evaluate("!document.getElementById('page-ledgers').hidden&&document.body.dataset.mobileMenu==='closed'&&document.documentElement.scrollWidth<=390"),'Mobile ledger navigation failed');
+    await evaluate("window.testMobileDone=true");
+    console.log('390px signed-in mobile navigation passed.');
+   }
+   await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
   console.log('Browser smoke: password recovery, empty recovery response, password visibility, automatic media, download menu and previous collaboration passed.');
  }finally{socket?.close();proc.kill();server.close();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
