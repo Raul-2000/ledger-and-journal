@@ -197,7 +197,7 @@ const post=String.raw`
   $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';$('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('cloud-status').textContent.includes('workspace is ready')&&!$('cloud-account').hidden);
   check(document.documentElement.dataset.theme==='dark'&&document.body.dataset.wallpaper==='yes'&&$('app-avatar').querySelector('img')&&$('app-dob').value==='2000-01-01','Saved account preferences did not reload');
   document.body.setAttribute('data-smoke','PASS');
- }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.message);console.error(e)}
+ }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.stack||e.message);console.error(e)}
 })();
 `;
 const hash=x=>"'sha256-"+crypto.createHash('sha256').update(x).digest('base64')+"'";
@@ -212,7 +212,7 @@ async function browserTest(){
  let socket;
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  try{
-  let port;for(let i=0;i<100;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch(e){}await delay(100)}
+  let port;for(let i=0;i<250;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch(e){}await delay(100)}
   assert(port,'Chrome debug port unavailable');
   let target;for(let i=0;i<100;i++){const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.startsWith('file:'));if(target)break;await delay(100)}
   assert(target,'Browser test page not found');
