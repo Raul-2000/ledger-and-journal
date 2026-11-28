@@ -11,6 +11,8 @@ Ledger & Journal is a lightweight financial record-keeping and collaboration app
 | **Cloud edition** | **[Launch Ledger & Journal](https://raul-2000.github.io/ledger-and-journal/cloud.html)** | Multiple ledgers, cloud synchronization, sharing, messaging, and posts |
 | **Offline edition** | **[Open the offline register](https://raul-2000.github.io/ledger-and-journal/)** | Local payment records and journals without an account |
 
+**[Learning centre & AI](https://raul-2000.github.io/ledger-and-journal/learn.html)** — free educational articles and optional browser-based AI, no account required.
+
 No installation is required. Open either edition in a modern desktop or mobile browser. The cloud edition is an actively developed preview; use sample data until independent security review and live multi-account validation are complete.
 
 ## What you can do
@@ -54,6 +56,14 @@ No installation is required. Open either edition in a modern desktop or mobile b
 - Separate pages for ledgers, shared workspaces, posts, messages, contacts, notifications, and settings.
 - Remembered sign-in sessions on supported trusted browsers.
 - In-session post media caching to reduce repeat downloads.
+
+### Financial learning centre and AI
+
+- Read eight original, source-linked guides on budgeting, saving, emergency funds, borrowing, investing, money habits and fraud awareness.
+- Search and filter by topic; follow original readings from SEBI, RBI, Morgan Housel, Berkshire Hathaway and Vanguard.
+- Ask general financial education questions using Chrome's on-device Gemini Nano Prompt API where supported. No website API key or paid API plan is required.
+- On unsupported browsers, copy a study prompt and open ChatGPT or Gemini separately. The app does not automatically transmit questions or ledger data to either service.
+- The on-device model may require a substantial first download and compatible desktop hardware. Mobile devices are not currently supported by Chrome's built-in model. AI responses may be wrong and are not financial advice. The learning page does not access the ledger or save AI prompts.
 
 ## Getting started
 
@@ -150,6 +160,7 @@ The frontend uses native HTML, CSS, and JavaScript, including Web Crypto and Can
 | --- | --- |
 | [cloud.html](cloud.html) | Cloud workspace, ledger tools, account management, contacts, chat, and social feed |
 | [index.html](index.html) | Standalone offline payment register and journal |
+| [learn.html](learn.html) and [learn.js](learn.js) | Public learning centre and optional on-device AI |
 | [CLOUD_PREVIEW.md](CLOUD_PREVIEW.md) | Technical notes, deployment configuration, security limitations, and development history |
 | [tests/](tests/) | Browser regression tests for authentication, layout, collaboration, messaging, posts, and sessions |
 | [.github/workflows/](.github/workflows/) | Automated GitHub checks |
@@ -168,6 +179,7 @@ Open `index.html` for offline use. To host your own cloud instance, use a separa
 Run the existing checks with Node.js and Google Chrome:
 
 ```bash
+node tests/learn.cjs
 node tests/auth-layout.cjs
 node tests/cloud-smoke.cjs
 node tests/cloud-smoke.cjs --token-hash

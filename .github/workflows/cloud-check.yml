@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node tests/learn.cjs
       - run: node tests/auth-layout.cjs
       - run: node tests/cloud-smoke.cjs
       - run: node tests/cloud-smoke.cjs --token-hash
