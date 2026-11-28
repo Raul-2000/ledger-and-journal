@@ -18,7 +18,7 @@ window.testCalls=[];
 window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];window.testHiddenChats=[];window.testPosts=[];window.testLikes=[];window.testComments=[];window.testMedia=new Map();window.testPostSeq=0;
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
-window.testViewer='10000000-0000-4000-8000-000000000103';
+window.testViewer='10000000-0000-4000-8000-000000000103';window.testStranger='10000000-0000-4000-8000-000000000177';
 window.testMessage='10000000-0000-4000-8000-000000000104';
 window.testContent={version:2,records:[],notes:[]};
 window.testRevision=1;window.testConflict=false;window.testShare=null;window.testIdentity=null;window.testPeerPair=null;
@@ -54,6 +54,7 @@ window.fetch=async (url,o={})=>{
   if(method==='DELETE'){const row=window.testPosts.find(x=>x.id===id);window.testPosts=window.testPosts.filter(x=>x.id!==id);return res(row?[row]:[])}
   return res(window.testPosts.filter(x=>(!id||x.id===id)&&(!u.searchParams.has('author_id')||x.author_id===window.testOwner)&&(!u.searchParams.has('published')||x.published)).slice(Number(u.searchParams.get('offset')||0),Number(u.searchParams.get('offset')||0)+Number(u.searchParams.get('limit')||100)));
  }
+ if(p==='/rest/v1/rpc/post_author_cards')return res(window.testPosts.filter(x=>body.targets.includes(x.id)).map(x=>x.author_id===window.testStranger?{user_id:x.author_id,username:'publicauthor',display_name:'Public Author',avatar:null}:{user_id:x.author_id,username:'testaccount',display_name:'Test Account'}));
  if(p==='/rest/v1/rpc/social_post_counts')return res(body.targets.map(id=>({post_id:id,likes:window.testLikes.filter(x=>x===id).length,comments:window.testComments.filter(x=>x.post_id===id).length,liked:window.testLikes.includes(id)})));
  if(p==='/rest/v1/social_likes'){if(method==='POST')window.testLikes.push(body.post_id);if(method==='DELETE')window.testLikes=window.testLikes.filter(x=>x!==u.searchParams.get('post_id').slice(3));return res([])}
  if(p==='/rest/v1/social_comments'){if(method==='POST'){window.testComments.push({...body,id:'10000000-0000-4000-8000-000000000390',author_id:window.testOwner,created_at:new Date().toISOString()});return res([])}return res(window.testComments.filter(x=>x.post_id===u.searchParams.get('post_id').slice(3)))}
@@ -61,6 +62,7 @@ window.fetch=async (url,o={})=>{
  if(p==='/rest/v1/rpc/can_share_post')return res(true);
  if(p==='/rest/v1/profile_visibility')return res(window.testPrivacy);
  if(p==='/rest/v1/rpc/save_profile_privacy'){window.testPrivacy=body.rules;return res(body.rules.length);}
+ if(p==='/rest/v1/rpc/read_profile_card'&&body.target===window.testStranger)return new Response('null',{status:200,headers:{'Content-Type':'application/json'}});
  if(p==='/rest/v1/rpc/read_profile_card')return res({user_id:window.testViewer,username:'testfriend',display_name:'Test Friend',designation:'Test Engineer',bio:'Contact bio'});
  if(p==='/rest/v1/rpc/read_contact_cards')return res([{user_id:window.testViewer,designation:'Test Engineer',bio:'Contact bio'}]);
  if(p==='/rest/v1/rpc/manage_chat_message'){
@@ -91,7 +93,8 @@ window.fetch=async (url,o={})=>{
  }
  if(p==='/rest/v1/rpc/find_username')return res([{user_id:window.testViewer,username:'testfriend',display_name:'Test Friend'}]);
  if(p==='/rest/v1/contacts'){
-  if(method==='POST')window.testContacts=[{id:'10000000-0000-4000-8000-000000000105',sender_id:window.testOwner,recipient_id:window.testViewer,status:'pending'}];
+  if(method==='POST')window.testContacts.push({id:body.recipient_id===window.testStranger?'10000000-0000-4000-8000-000000000178':'10000000-0000-4000-8000-000000000105',sender_id:window.testOwner,recipient_id:body.recipient_id,status:'pending'});
+  if(u.searchParams.has('or')&&u.searchParams.get('or').includes(window.testStranger))return res(window.testContacts.filter(x=>x.recipient_id===window.testStranger));
   return res(window.testContacts);
  }
  if(p==='/rest/v1/rpc/share_ledger_with_contact'){
@@ -289,6 +292,16 @@ const post=String.raw`
   const privateCard=$('me-list').querySelector('.social-post');privateCard.querySelector('summary').click();[...privateCard.querySelectorAll('button')].find(b=>b.textContent==='Delete post').click();await wait(()=>!$('me-list').textContent.includes('Private note'));await new Promise(r=>setTimeout(r,100));
   document.querySelector('[data-page=people]').click();await new Promise(r=>setTimeout(r,250));$('app-contacts').querySelector('button').click();await wait(()=>$('dm-history').textContent.includes('Shared post'));await new Promise(r=>setTimeout(r,100));
   [...$('dm-history').querySelectorAll('button')].find(b=>b.textContent==='Open post').click();await wait(()=>$('post-view-dialog').open&&$('post-view-content').textContent.includes('Photo post'));await new Promise(r=>setTimeout(r,100));$('post-view-close').click();
+  document.querySelector('[data-page=posts]').click();await wait(()=>$('feed-list').textContent.includes('Photo post'));await new Promise(r=>setTimeout(r,150));
+  $('post-create').click();$('post-caption').value='Everyone update';$('post-audience').value='everyone';$('post-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('feed-list').textContent.includes('Everyone update'));await new Promise(r=>setTimeout(r,150));
+  check(window.testPosts[0].audience==='everyone','Everyone post not saved');
+  window.testPosts.unshift({id:'10000000-0000-4000-8000-000000000179',author_id:window.testStranger,caption:'Public author update',audience:'everyone',published:true,attachment_name:null,attachment_type:null,attachment_size:0,created_at:new Date(Date.now()+10000).toISOString()});
+  $('post-refresh').click();await wait(()=>$('feed-list').textContent.includes('Public author update'));await new Promise(r=>setTimeout(r,150));
+  const publicCard=$('feed-list').querySelector('.social-post');check(publicCard.textContent.includes('Public Author')&&publicCard.textContent.includes('@publicauthor'),'Noncontact author identity missing');
+  publicCard.querySelector('summary').click();[...publicCard.querySelectorAll('button')].find(b=>b.textContent==='View profile').click();
+  await wait(()=>$('contact-profile-dialog').open);await new Promise(r=>setTimeout(r,150));check($('contact-profile-details').textContent.includes('This profile is private.'),'Private profile disclosure');
+  [...$('contact-profile-details').querySelectorAll('button')].find(b=>b.textContent==='Add contact').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));await new Promise(r=>setTimeout(r,150));
+  check(window.testContacts.some(c=>c.recipient_id===window.testStranger&&c.status==='pending'),'Public post friend request failed');
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(!$('feed-list').textContent&&!$('me-list').textContent&&!$('post-view-content').textContent,'Logout retained social data');
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
