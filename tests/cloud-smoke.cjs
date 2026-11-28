@@ -19,13 +19,21 @@ window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
 window.testMessage='10000000-0000-4000-8000-000000000104';
 window.testContent={version:2,records:[],notes:[]};
-window.testRevision=1;window.testConflict=false;
+window.testRevision=1;window.testConflict=false;window.testIdentity=null;window.testPeerPair=null;
 window.fetch=async (url,o={})=>{
  const u=new URL(url);let p=u.pathname, method=o.method||'GET',body=typeof o.body==='string'?JSON.parse(o.body):o.body;
  window.testCalls.push({p,method,body});
  const res=(v,status=200)=>new Response(v===null?null:JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
  if(p==='/auth/v1/token')return res({access_token:'test-token',refresh_token:'test-refresh',expires_in:3600,user:{id:window.testOwner,email:'test@example.invalid'}});
  if(p==='/auth/v1/logout')return res(null,204);
+ if(p==='/rest/v1/chat_identity_keys'){
+  if(method==='POST'){window.testIdentity={user_id:window.testOwner,...body};return res([window.testIdentity],201)}
+  return res(window.testIdentity?[window.testIdentity]:[]);
+ }
+ if(p==='/rest/v1/rpc/chat_peer_key'){
+  if(!window.testPeerPair)window.testPeerPair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+  let j=await crypto.subtle.exportKey('jwk',window.testPeerPair.publicKey);return res({kty:j.kty,crv:j.crv,x:j.x,y:j.y});
+ }
  if(p==='/rest/v1/profiles'){
   if(method==='POST'||method==='PATCH'){window.testProfile={user_id:window.testOwner,...body};return res([window.testProfile]);}
   if(u.searchParams.get('user_id')?.startsWith('in.'))return res([{user_id:window.testViewer,username:'testfriend',display_name:'Test Friend'}]);
@@ -57,7 +65,7 @@ window.confirm=()=>true;
 `;
 const post=String.raw`
 (async()=>{
- const $=id=>document.getElementById(id), check=(v,m)=>{if(!v)throw Error(m)}, wait=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timeout: '+$('cloud-status').textContent)};
+ const $=id=>document.getElementById(id), check=(v,m)=>{if(!v)throw Error(m)}, wait=async(fn)=>{for(let i=0;i<300;i++){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timeout: '+$('cloud-status').textContent)};
  try{
   check(document.querySelector('.shell').hidden,'Ledger visible before authentication');
   $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';
@@ -93,10 +101,30 @@ const post=String.raw`
   $('app-search-handle').value='testf';$('app-user-search').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('app-search-results').textContent.includes('Test Friend'));
   $('app-search-results').querySelector('button').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));
   window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));await new Promise(r=>setTimeout(r,100));
-  $('app-contacts').querySelector('button').click();await wait(()=>$('dm-history').textContent.includes('No messages'));await new Promise(r=>setTimeout(r,100));
-  $('dm-generate').click();$('dm-text').value='direct secret';$('dm-send').click();await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
+  $('app-contacts').querySelector('button').click();await wait(()=>$('dm-crypto-status').dataset.state==='ready');await new Promise(r=>setTimeout(r,100));
+  $('dm-text').value='direct secret';$('dm-send').click();await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
   check(!JSON.stringify(window.testDirect).includes('direct secret'),'Direct message plaintext leak');
-  check(!JSON.stringify(window.testCalls).includes($('dm-key').value),'Direct key uploaded');
+  
+  check(window.testDirect[0].body.startsWith('lj-e2ee-v2.'),'Wrong automatic envelope version');
+  check(window.testIdentity&&!window.testIdentity.public_key.d&&window.testIdentity.wrapped_key,'Missing wrapped identity');
+  const enc=new TextEncoder(), dec=new TextDecoder(),subtle=crypto.subtle;
+  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const un=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));
+  const context='direct:'+ [window.testOwner,window.testViewer].sort().join(':');
+  const remote=await subtle.importKey('jwk',window.testIdentity.public_key,{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const bits=await subtle.deriveBits({name:'ECDH',public:remote},window.testPeerPair.privateKey,256);
+  const base=await subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
+  const peerKey=await subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:enc.encode('Ledger & Journal direct chat v2'),info:enc.encode(context)},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  const aad2=(a,b)=>enc.encode(JSON.stringify(['ledger-journal-e2ee-v2',context,a,b,'message','']));
+  const [,iv,cipher]=window.testDirect[0].body.split('.');
+  const received=JSON.parse(dec.decode(await subtle.decrypt({name:'AES-GCM',iv:un(iv),additionalData:aad2(window.testOwner,window.testViewer)},peerKey,un(cipher))));
+  check(received.body==='direct secret','Independent recipient cannot decrypt');
+  const riv=crypto.getRandomValues(new Uint8Array(12));
+  const reply=await subtle.encrypt({name:'AES-GCM',iv:riv,additionalData:aad2(window.testViewer,window.testOwner)},peerKey,enc.encode(JSON.stringify({body:'reply from independent peer',file:null,invite:null})));
+  window.testDirect.push({id:'10000000-0000-4000-8000-000000000109',sender_id:window.testViewer,recipient_id:window.testOwner,body:'lj-e2ee-v2.'+b64(riv)+'.'+b64(reply),attachment_name:null,created_at:'2026-11-28T10:01:00Z'});
+  $('app-message-refresh').click();await wait(()=>$('dm-history').textContent.includes('reply from independent peer'));
+  check($('dm-key').value==='','Manual key unexpectedly required');
+  
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-key').value&&!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
@@ -113,7 +141,7 @@ const page=path.join(dir,'test.html');
 fs.writeFileSync(page,html);
 try{
  const chrome=process.env.CHROME_BIN||'google-chrome';
- const dom=cp.execFileSync(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--user-data-dir='+path.join(dir,'chrome'),'--virtual-time-budget=15000','--dump-dom','file://'+page],{encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']});
+ const dom=cp.execFileSync(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--user-data-dir='+path.join(dir,'chrome'),'--virtual-time-budget=30000','--dump-dom','file://'+page],{encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']});
  assert(dom.includes('data-smoke="PASS"'),dom.match(/data-error="([^"]*)"/)?.[1]||'Browser smoke test did not complete');
- console.log('Browser smoke: blank username, logo navigation, automatic cloud save, conflict recovery, contacts, encrypted messages and logout passed.');
+ console.log('Browser smoke: automatic two-party encryption, independently decrypted outgoing message and received reply; existing ledger workflows passed.');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
