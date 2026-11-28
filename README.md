@@ -1,8 +1,8 @@
 # Ledger & Journal
 
-**Manage payments, document daily work, collaborate on shared ledgers, and stay connected — from your browser.**
+**Manage payments, keep a journal, collaborate, stay connected, and learn about money with Gemini AI.**
 
-Ledger & Journal is a lightweight financial record-keeping and collaboration application for individuals, project teams, households, and small groups. It combines a payment register and dated journal with cloud accounts, shared workspaces, private messaging, and a social feed.
+Ledger & Journal is a lightweight financial record-keeping and collaboration application for individuals, project teams, households, and small groups. It combines a payment register and dated journal with cloud accounts, shared workspaces, encrypted direct messaging, a social feed, a public financial learning centre, and a server-powered Google Gemini assistant.
 
 ## Open the application
 
@@ -10,10 +10,10 @@ Ledger & Journal is a lightweight financial record-keeping and collaboration app
 | --- | --- | --- |
 | **Cloud edition** | **[Launch Ledger & Journal](https://raul-2000.github.io/ledger-and-journal/cloud.html)** | Multiple ledgers, cloud synchronization, sharing, messaging, and posts |
 | **Offline edition** | **[Open the offline register](https://raul-2000.github.io/ledger-and-journal/)** | Local payment records and journals without an account |
+| **Financial learning centre** | **[Read financial articles](https://raul-2000.github.io/ledger-and-journal/learn.html)** | Public guides on saving, budgeting, debt, investing and financial safety |
+| **Gemini AI** | **[Ask Gemini](https://raul-2000.github.io/ledger-and-journal/cloud.html#ai)** | Financial education questions; verified account required |
 
-**[Learning centre & AI](https://raul-2000.github.io/ledger-and-journal/learn.html)** — free educational articles and Gemini AI (sign-in required for AI).
-
-No installation is required. Open either edition in a modern desktop or mobile browser. The cloud edition is an actively developed preview; use sample data until independent security review and live multi-account validation are complete.
+No installation is required. Open any edition in a modern desktop or mobile browser. The hosted Gemini integration is configured and has returned a successful live API response. The cloud edition remains a preview pending final production validation; use sample data until independent security review and live multi-account testing are complete.
 
 ## What you can do
 
@@ -53,18 +53,45 @@ No installation is required. Open either edition in a modern desktop or mobile b
 ### Interface
 
 - Desktop sidebar and compact mobile bottom navigation.
-- Separate pages for ledgers, shared workspaces, posts, messages, contacts, notifications, and settings.
+- Separate pages for ledgers, shared workspaces, posts, messages, contacts, notifications, Gemini AI and settings.
 - Remembered sign-in sessions on supported trusted browsers.
 - In-session post media caching to reduce repeat downloads.
 
-### Financial learning centre and AI
+### Financial learning centre
 
-- Read eight original, source-linked guides on budgeting, savings, emergency funds, borrowing, investing, money habits and fraud awareness.
-- Search and filter by topic; follow readings from SEBI, RBI, Morgan Housel, Berkshire Hathaway and Vanguard.
-- Signed-in users can ask general financial education questions with Google Gemini on desktop and mobile. Requests go through an authenticated Supabase Edge Function, not a browser model.
-- The administrator configures `GEMINI_API_KEY` in Supabase Edge Function Secrets. Never commit it to GitHub. The model defaults to `gemini-3.5-flash-lite`; optionally set `GEMINI_MODEL` to a supported text model.
-- Application limits: 10 requests per account per UTC day, 100 total per UTC day and 5 total per minute. Actual Google quotas and pricing depend on the API project. No billing change is made by this app.
-- Only the submitted question is sent to Google; never include personal or financial data. Free-tier requests may be used by Google to improve products. The app does not save questions or answers. AI is educational, not personalized financial advice.
+The [learning centre](https://raul-2000.github.io/ledger-and-journal/learn.html) is available without an account. It currently contains eight original, source-linked articles:
+
+| Topic | What you can learn |
+| --- | --- |
+| Budgeting | Build a practical monthly spending plan |
+| Saving | Develop consistent savings habits |
+| Emergency funds | Prepare for unexpected expenses |
+| Borrowing | Understand interest, fees and repayment costs |
+| Long-term investing | Learn from Warren Buffett's approach to simplicity and diversification |
+| Investment costs | Explore John C. Bogle's investment philosophy and Vanguard's principles |
+| Money psychology | Understand uncertainty and financial behaviour through Morgan Housel's ideas |
+| Fraud awareness | Recognize warning signs of financial scams |
+
+Articles provide practical exercises and links to original educational sources, including SEBI, RBI, Berkshire Hathaway, Vanguard and Morgan Housel. These are editorial summaries, not endorsements or personalized financial recommendations.
+
+### Google Gemini AI assistant
+
+The hosted [Gemini assistant](https://raul-2000.github.io/ledger-and-journal/cloud.html#ai) is powered by the Google Gemini API through an authenticated Supabase Edge Function. It works on modern desktop and mobile browsers without downloading a local AI model or providing your own API key.
+
+- Ask general questions about budgeting, saving, compound interest, debt and investment concepts.
+- Use the suggested questions or enter your own question (up to 2,000 characters).
+- Stop waiting for a response or clear the current question and answer.
+- Questions and responses are not saved by the application. Gemini does not automatically read your ledgers, messages, posts or profile, and cannot edit your financial records.
+
+| Usage limit | Current application setting |
+| --- | --- |
+| Per verified account | 10 requests per UTC day |
+| Across the website | 100 requests per UTC day |
+| Shared rate limit | 5 requests per minute |
+
+Availability is subject to Google API quotas, service availability and the configured project. The assistant is a financial education tool, not a licensed adviser or live market-data service.
+
+**Privacy:** Submitted questions are processed by Google along with the assistant's instructions. Google may use free-tier prompts to improve its products. Do not enter real financial records, passwords, account numbers or personal identifiers. Verify important AI-generated information independently.
 
 ## Getting started
 
@@ -119,6 +146,16 @@ Open **Posts → Create post**, enter a caption or attach a supported file, choo
 
 Direct chat supports PDF, PNG, JPEG, and WebP attachments up to 10 MB. Post sharing does not bypass the original post's audience permissions.
 
+### 6. Use the learning centre and Gemini
+
+1. Open **Financial articles** from the navigation menu, or visit the public learning centre directly.
+2. Search by topic and read the linked sources.
+3. To ask AI, sign in and choose **Gemini AI** from the sidebar (or **Menu** on mobile), or select **Ask Gemini** on the overview page.
+4. Enter a general financial question using hypothetical amounts, then choose **Ask Gemini**.
+5. Review the response and verify important information using reliable sources. If a usage limit is reached, try again when the applicable limit resets.
+
+No API key is required from ordinary users. The hosted service is configured by the administrator.
+
 ## Using the offline edition
 
 Open the [offline register](https://raul-2000.github.io/ledger-and-journal/) or download [index.html](https://github.com/Raul-2000/ledger-and-journal/blob/main/index.html) from the repository and open it locally in a modern browser.
@@ -149,23 +186,37 @@ Long PNG reports may be exported as a ZIP of page images. Keep encrypted backups
 - A refresh token and nonextractable chat key may be retained in browser storage to restore your session. Your login password is not saved by the app. Sign out on shared devices; do not rely on persistent login in untrusted browsers.
 - Offline browser storage is unencrypted. Use memory-only mode and encrypted backups when appropriate.
 - Public posts expose your username and display name to signed-in users. Other profile fields are governed by your privacy settings.
+- The Gemini API key is stored in Supabase Edge Function Secrets, not in frontend code. The AI endpoint requires a verified account and enforces request limits server-side. AI questions are sent to an external provider; consult [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) before submitting information.
 - Never enter passwords, PINs, payment credentials, or full bank account details into notes or messages. Do not commit private backups or personal data to GitHub.
 
 The project is a preview, not a certified accounting, banking, or secure messaging service. Live delivery, storage, account recovery, and independent security testing remain important before relying on it for sensitive or regulated data.
 
 ## Technology and repository
 
-The frontend uses native HTML, CSS, and JavaScript, including Web Crypto and Canvas APIs. GitHub Pages hosts the static files. The cloud edition uses Supabase Auth, PostgreSQL, row-level security, and private Storage through authenticated APIs. No frontend build step or external UI framework is required.
+The frontend uses native HTML, CSS, and JavaScript, including Web Crypto and Canvas APIs. GitHub Pages hosts the static files. The cloud edition uses Supabase Auth, PostgreSQL, row-level security, and private Storage through authenticated APIs. Gemini requests are handled by a Supabase Edge Function using the Google Gemini API. No frontend build step or external UI framework is required.
 
 | File / folder | Purpose |
 | --- | --- |
-| [cloud.html](cloud.html) | Cloud workspace, ledger tools, account management, contacts, chat, and social feed |
+| [cloud.html](cloud.html) | Cloud workspace, ledger tools, accounts, contacts, chat, social feed and Gemini assistant |
 | [index.html](index.html) | Standalone offline payment register and journal |
 | [learn.html](learn.html) and [learn.js](learn.js) | Public learning centre and article filters |
 | [supabase/functions/finance-ai/index.ts](supabase/functions/finance-ai/index.ts) | Authenticated server-side Gemini proxy |
 | [CLOUD_PREVIEW.md](CLOUD_PREVIEW.md) | Technical notes, deployment configuration, security limitations, and development history |
-| [tests/](tests/) | Browser regression tests for authentication, layout, collaboration, messaging, posts, and sessions |
+| [tests/](tests/) | Automated tests for authentication, layout, collaboration, messaging, posts, sessions, learning filters and Gemini proxy behaviour |
 | [.github/workflows/](.github/workflows/) | Automated GitHub checks |
+
+### Gemini setup (administrators / self-hosters only)
+
+The live website is already configured. For a separately hosted instance:
+
+1. Configure the required Supabase schema, authentication and storage policies, including the server-only `reserve_finance_ai` quota RPC and private usage table.
+2. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+3. Set `GEMINI_API_KEY` in Supabase Edge Function Secrets. Never put the key in the frontend, Git history, logs or documentation.
+4. Deploy `supabase/functions/finance-ai/index.ts` as the `finance-ai` Edge Function with JWT verification enabled. Update the allowed frontend origin and frontend Supabase configuration for your own deployment.
+5. The default model in the source is `gemini-3.5-flash-lite`. An administrator can override it with the optional `GEMINI_MODEL` secret using a supported model ID.
+6. Test a verified account, successful response, unauthenticated rejection and quota enforcement. Review [Google API pricing and limits](https://ai.google.dev/gemini-api/docs/pricing) and set appropriate project-level spending controls.
+
+The source repository does not yet contain a complete reproducible database migration bundle for a new cloud deployment. Existing database configuration must be reproduced securely before self-hosting the cloud features.
 
 ### Running locally and contributing
 
@@ -187,10 +238,14 @@ node tests/cloud-smoke.cjs
 node tests/cloud-smoke.cjs --token-hash
 ```
 
-Cloud browser tests use simulated API responses. They do not establish live service availability or production security.
+Automated browser and Gemini proxy tests use simulated API responses. A successful live Gemini function response has also been observed on the hosted service; this does not establish continuous availability or production security.
+
+## Production readiness
+
+The current release is a functional hosted preview. Before declaring a production release, complete live multi-account and storage validation, independent security review, authentication and abuse-prevention checks, recovery and backup testing, deployment reproducibility, monitoring and incident-response planning, and review of privacy notices and provider costs. No production certification is claimed.
 
 Report bugs or suggest improvements through [GitHub Issues](https://github.com/Raul-2000/ledger-and-journal/issues). Include the edition, device/browser, steps to reproduce, and any relevant error message. Remove personal records, credentials, chat keys, and session tokens from screenshots or logs.
 
 ---
 
-**[Open Cloud Edition](https://raul-2000.github.io/ledger-and-journal/cloud.html)** · **[Open Offline Edition](https://raul-2000.github.io/ledger-and-journal/)** · **[View Source](https://github.com/Raul-2000/ledger-and-journal)**
+**[Open Cloud Edition](https://raul-2000.github.io/ledger-and-journal/cloud.html)** · **[Open Offline Edition](https://raul-2000.github.io/ledger-and-journal/)** · **[Financial Articles](https://raul-2000.github.io/ledger-and-journal/learn.html)** · **[Ask Gemini](https://raul-2000.github.io/ledger-and-journal/cloud.html#ai)** · **[View Source](https://github.com/Raul-2000/ledger-and-journal)**
