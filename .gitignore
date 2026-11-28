@@ -61,3 +61,7 @@ playwright-report/
 *.log
 .DS_Store
 Thumbs.db
+
+# Version-controlled schema and synthetic SQL tests (never data dumps)
+!supabase/migrations/*.sql
+!supabase/tests/*.sql
