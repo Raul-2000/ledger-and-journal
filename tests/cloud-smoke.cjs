@@ -14,7 +14,7 @@ const offline=fs.readFileSync('index.html','utf8');assert(offline.includes('href
 console.log('JavaScript syntax, CSP and memory-only checks passed.');
 const pre=String.raw`
 window.testCalls=[];
-window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];
+window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];window.testHiddenChats=[];
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
@@ -34,6 +34,22 @@ window.fetch=async (url,o={})=>{
  if(p==='/rest/v1/rpc/chat_peer_key'){
   if(!window.testPeerPair)window.testPeerPair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
   let j=await crypto.subtle.exportKey('jwk',window.testPeerPair.publicKey);return res({kty:j.kty,crv:j.crv,x:j.x,y:j.y});
+ }
+ if(p==='/rest/v1/profile_visibility')return res(window.testPrivacy);
+ if(p==='/rest/v1/rpc/save_profile_privacy'){window.testPrivacy=body.rules;return res(body.rules.length);}
+ if(p==='/rest/v1/rpc/read_profile_card')return res({user_id:window.testViewer,username:'testfriend',display_name:'Test Friend',designation:'Test Engineer',bio:'Contact bio'});
+ if(p==='/rest/v1/rpc/read_contact_cards')return res([{user_id:window.testViewer,designation:'Test Engineer',bio:'Contact bio'}]);
+ if(p==='/rest/v1/rpc/manage_chat_message'){
+  const list=body.kind==='direct'?window.testDirect:window.testRows;const n=list.findIndex(m=>m.id===body.message_id);
+  if(n<0)return res(0);if(body.everyone)list.splice(n,1);else list[n].hiddenForMe=true;
+  window.testDeletion.push(body);return res(1);
+ }
+ if(p==='/rest/v1/rpc/hidden_chat_peers')return res(window.testHiddenChats.filter(peer=>!window.testDirect.some(m=>!m.hiddenForMe&&m.body.startsWith('lj-e2ee-v2.')&&(m.sender_id===peer||m.recipient_id===peer))).map(peer_id=>({peer_id})));
+ if(p==='/rest/v1/hidden_direct_chats'&&method==='DELETE'){window.testHiddenChats=[];return res([]);}
+ if(p==='/rest/v1/rpc/delete_direct_chat'){window.testHiddenChats=[body.peer];let n=0;for(const m of window.testDirect)if(!m.hiddenForMe){m.hiddenForMe=true;n++}return res(n);}
+ if(p==='/rest/v1/rpc/clear_chat_history'){
+  const list=body.kind==='direct'?window.testDirect:window.testRows;let n=0;for(const m of list)if(!m.hiddenForMe){m.hiddenForMe=true;n++;}
+  window.testDeletion.push(body);return res(n);
  }
  if(p==='/rest/v1/profile_details'){
   if(method==='POST'||method==='PATCH'){window.testDetails={...window.testDetails,user_id:window.testOwner,...body};return res([window.testDetails]);}
@@ -61,7 +77,7 @@ window.fetch=async (url,o={})=>{
  }
  if(p==='/rest/v1/direct_messages'){
   if(method==='POST'){window.testDirect.push({...body,id:window.testMessage,sender_id:window.testOwner,created_at:'2026-11-28T10:00:00Z'});return res(window.testDirect,201)}
-  return res(window.testDirect);
+  return res(window.testDirect.filter(m=>!m.hiddenForMe));
  }
  if(p==='/rest/v1/ledgers')return res([{id:window.testLedger,name:'Test ledger',owner_id:window.testOwner}]);
  if(p==='/rest/v1/ledger_members')return res([{ledger_id:window.testLedger,user_id:window.testViewer,access_level:'viewer'}]);
@@ -71,7 +87,7 @@ window.fetch=async (url,o={})=>{
  }
  if(p==='/rest/v1/ledger_messages'){
   if(method==='POST'){window.testRows.push({...body,id:window.testMessage,sender_id:window.testOwner,created_at:'2026-11-28T10:00:00Z'});return res(window.testRows,201)}
-  return res(window.testRows);
+  return res(window.testRows.filter(m=>!m.hiddenForMe));
  }
  if(p.startsWith('/rest/v1/'))return res([]);
  throw Error('Unexpected mocked API call: '+p);
@@ -133,9 +149,16 @@ const post=String.raw`
   
   document.querySelector('[data-page=people]').click();await new Promise(r=>setTimeout(r,200));check(!$('page-people').hidden,'People page not visible');
   $('app-search-handle').value='testf';$('app-user-search').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('app-search-results').textContent.includes('Test Friend'));
-  $('app-search-results').querySelector('button').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));
+  [...$('app-search-results').querySelectorAll('button')].find(b=>b.textContent==='Add contact').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));
   window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));await new Promise(r=>setTimeout(r,100));
-  const profileButton=[...$('app-contacts').querySelectorAll('button')].find(b=>b.textContent==='Profile');profileButton.click();check($('contact-profile-dialog').open&&$('contact-profile-details').textContent.includes('Test Engineer'),'Contact profile missing');$('contact-profile-close').click();
+  const profileButton=[...$('app-contacts').querySelectorAll('button')].find(b=>b.textContent==='Profile');profileButton.click();await wait(()=>$('contact-profile-dialog').open);check($('contact-profile-details').textContent.includes('Test Engineer'),'Contact profile missing');$('contact-profile-close').click();await new Promise(r=>setTimeout(r,100));
+  $('app-menu-settings').click();document.querySelector('[data-setting=privacy]').click();
+  const dob=document.querySelector('[data-privacy-field=date_of_birth]');check(dob.value==='me','DOB not private by default');dob.value='selected';dob.dispatchEvent(new Event('change'));
+  dob.closest('.privacy-row').querySelector('input[type=checkbox]').checked=true;
+  document.querySelector('[data-privacy-field=profile]').value='everyone';document.querySelector('[data-privacy-field=bio]').value='me';
+  $('privacy-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('cloud-status').textContent.includes('Privacy settings saved'));
+  check(window.testPrivacy.length===8&&window.testPrivacy.find(r=>r.field==='date_of_birth').selected_contacts.includes(window.testViewer),'Selected-contact privacy not saved');
+  document.querySelector('[data-page=people]').click();await new Promise(r=>setTimeout(r,250));
   $('app-contacts').querySelector('button').click();await wait(()=>$('dm-crypto-status').dataset.state==='ready');await new Promise(r=>setTimeout(r,100));
   $('dm-text').value='direct secret';
   const shift=new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true,cancelable:true});$('dm-text').dispatchEvent(shift);
@@ -189,6 +212,17 @@ const post=String.raw`
   check(window.testContent.records.length===2,'Remote refresh modified ledger rows');
   
   
+  document.querySelector('[data-page=messages]').click();await wait(()=>!$('page-messages').hidden);await new Promise(r=>setTimeout(r,250));
+  let incoming=[...$('dm-history').querySelectorAll('.chat-bubble')].find(b=>b.textContent.includes('reply from independent peer'));
+  check(incoming&&!incoming.textContent.includes('Delete for everyone'),'Recipient got unsend control');
+  [...incoming.querySelectorAll('button')].find(b=>b.textContent==='Delete for me').click();await wait(()=>!$('dm-history').textContent.includes('reply from independent peer'));
+  check(window.testDirect.some(m=>m.hiddenForMe&&m.sender_id===window.testViewer),'Private deletion not saved');
+  let outgoing=[...$('dm-history').querySelectorAll('.chat-bubble')].find(b=>b.textContent.includes('direct secret'));
+  [...outgoing.querySelectorAll('button')].find(b=>b.textContent==='Delete for everyone').click();await wait(()=>!$('dm-history').textContent.includes('direct secret'));
+  check(window.testDeletion.some(m=>m.everyone===true),'Unsend RPC missing');
+  $('dm-clear-chat').click();await wait(()=>$('dm-history').textContent.includes('No messages yet'));
+  check(window.testDirect.every(m=>m.hiddenForMe),'Clear history failed');
+  $('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(!$('dm-contacts').querySelector('.conversation-btn'),'Deleted conversation still listed');check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
@@ -218,9 +252,9 @@ async function browserTest(){
   assert(target,'Browser test page not found');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
-  let state;for(let i=0;i<450;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
+  let state;for(let i=0;i<600;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: private profile fields, photo uploads, appearance persistence, clean header and existing collaboration passed.');
+  console.log('Browser smoke: privacy audiences, selected contacts, message deletion, chat clearing, appearance and collaboration passed.');
  }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});

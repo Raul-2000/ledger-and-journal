@@ -1,7 +1,7 @@
 name: Cloud preview checks
 on:
   push:
-    branches: [cloud-v2, workspace-v3, workspace-v31, chat-v32, chat-v33, sharing-v34, appearance-v35]
+    branches: [cloud-v2, workspace-v3, workspace-v31, chat-v32, chat-v33, sharing-v34, appearance-v35, chat-delete-v36]
   pull_request:
     branches: [main]
 permissions:
