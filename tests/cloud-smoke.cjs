@@ -358,8 +358,22 @@ async function browserTest(){
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
   let state,mobileChecked=false;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent,mobileReady:window.testMobileReady})",returnByValue:true});state=r.result.value;if(state?.result)break;
    if(state?.mobileReady&&!mobileChecked){mobileChecked=true;
-    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
     const evaluate=async expression=>(await call('Runtime.evaluate',{expression,returnByValue:true})).result.value;
+    await call('Emulation.setDeviceMetricsOverride',{width:1366,height:768,deviceScaleFactor:1,mobile:false});
+    await evaluate("document.querySelector('.app-nav [data-page=posts]').click();true");
+    for(let n=0;n<50;n++){if(await evaluate("!document.getElementById('page-posts').hidden"))break;await delay(100)}
+    assert(await evaluate("!document.getElementById('page-posts').hidden"),'Posts page did not open');
+    const savedTheme=await evaluate("document.documentElement.dataset.theme");
+    const savedWallpaper=await evaluate("document.body.dataset.wallpaper");
+    for(const theme of ['dark','light'])for(const wallpaper of ['yes','no']){
+     const style=await evaluate("(()=>{document.documentElement.dataset.theme="+JSON.stringify(theme)+";document.body.dataset.wallpaper="+JSON.stringify(wallpaper)+";const aside=document.querySelector('.feed-side'),panel=aside.querySelector('.panel'),a=getComputedStyle(aside),b=getComputedStyle(panel),ar=aside.getBoundingClientRect(),br=panel.getBoundingClientRect();return {background:a.backgroundColor,padding:a.padding,border:a.borderRightWidth,display:a.display,width:ar.width,panelWidth:br.width,top:ar.top,panelTop:br.top,height:ar.height,panelHeight:br.height,panelBackground:b.backgroundColor}})()");
+     assert(style.display!=='none'&&style.width>0&&style.background==='rgba(0, 0, 0, 0)'&&style.padding==='0px'&&style.border==='0px'&&Math.abs(style.width-style.panelWidth)<1&&Math.abs(style.top-style.panelTop)<1&&Math.abs(style.height-style.panelHeight)<1,'Feed sidebar leaked base aside styling '+theme+' '+wallpaper+' '+JSON.stringify(style));
+     if(theme==='dark')assert(style.panelBackground!=='rgb(255, 255, 255)','Dark panel is white');
+    }
+    await evaluate("document.documentElement.dataset.theme="+JSON.stringify(savedTheme)+";document.body.dataset.wallpaper="+JSON.stringify(savedWallpaper)+";true");
+    await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+    assert(await evaluate("getComputedStyle(document.querySelector('.feed-side')).display==='none'&&document.documentElement.scrollWidth<=390"),'Mobile feed sidebar or overflow regression');
+    console.log('Posts sidebar theme geometry passed (dark/light, wallpaper on/off, mobile).');
     const a=await evaluate("(()=>{const n=document.querySelector('.mobile-bottom');return {visible:getComputedStyle(n).display==='grid',buttons:n.querySelectorAll('button').length,bottom:n.getBoundingClientRect().bottom,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,sidebar:getComputedStyle(document.querySelector('.app-nav')).display}})()");
     assert(a.visible&&a.buttons===5&&Math.abs(a.bottom-844)<2&&a.scrollWidth<=390&&a.sidebar==='none','Mobile bottom navigation failed '+JSON.stringify(a));
     await evaluate("document.getElementById('mobile-more').click();true");
