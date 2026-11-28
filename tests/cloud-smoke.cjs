@@ -139,9 +139,21 @@ html=html.replace('<script>','<script>'+pre+'</script><script>').replace('</body
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ledger-smoke-'));
 const page=path.join(dir,'test.html');
 fs.writeFileSync(page,html);
-try{
- const chrome=process.env.CHROME_BIN||'google-chrome';
- const dom=cp.execFileSync(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--user-data-dir='+path.join(dir,'chrome'),'--virtual-time-budget=30000','--dump-dom','file://'+page],{encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']});
- assert(dom.includes('data-smoke="PASS"'),dom.match(/data-error="([^"]*)"/)?.[1]||'Browser smoke test did not complete');
- console.log('Browser smoke: automatic two-party encryption, independently decrypted outgoing message and received reply; existing ledger workflows passed.');
-}finally{fs.rmSync(dir,{recursive:true,force:true})}
+async function browserTest(){
+ const chrome=process.env.CHROME_BIN||'google-chrome',profile=path.join(dir,'chrome');
+ const proc=cp.spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'file://'+page],{stdio:'ignore'});
+ let socket;
+ const delay=ms=>new Promise(r=>setTimeout(r,ms));
+ try{
+  let port;for(let i=0;i<100;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch(e){}await delay(100)}
+  assert(port,'Chrome debug port unavailable');
+  let target;for(let i=0;i<100;i++){const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.startsWith('file:'));if(target)break;await delay(100)}
+  assert(target,'Browser test page not found');
+  socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
+  let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
+  let state;for(let i=0;i<300;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
+  assert.equal(state?.result,'PASS',JSON.stringify(state));
+  console.log('Browser smoke: automatic two-party encryption, independently decrypted outgoing message and received reply; existing ledger workflows passed.');
+ }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
+}
+browserTest().catch(e=>{console.error(e);process.exitCode=1});
