@@ -14,7 +14,7 @@ const offline=fs.readFileSync('index.html','utf8');assert(offline.includes('href
 console.log('JavaScript syntax, CSP and memory-only checks passed.');
 const pre=String.raw`
 window.testCalls=[];
-window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];window.testHiddenChats=[];
+window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];window.testHiddenChats=[];window.testPosts=[];window.testLikes=[];window.testComments=[];window.testMedia=new Map();window.testPostSeq=0;
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
@@ -35,6 +35,26 @@ window.fetch=async (url,o={})=>{
   if(!window.testPeerPair)window.testPeerPair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
   let j=await crypto.subtle.exportKey('jwk',window.testPeerPair.publicKey);return res({kty:j.kty,crv:j.crv,x:j.x,y:j.y});
  }
+ if(p.startsWith('/storage/v1/object/')){
+  const path=p.replace('/storage/v1/object/authenticated/','').replace('/storage/v1/object/','');
+  if(path.startsWith('post-media/')){
+   if(method==='POST'){window.testMedia.set(path,body);return res({Key:path},201)}
+   if(method==='GET'){const v=window.testMedia.get(path);return v?new Response(v):res(null,404)}
+  }
+  if(path==='post-media'&&method==='DELETE'){for(const prefix of body.prefixes)window.testMedia.delete('post-media/'+prefix);return res([])}
+ }
+ if(p==='/rest/v1/social_posts'){
+  const id=u.searchParams.get('id')?.slice(3);
+  if(method==='POST'){const item={...body,id:'10000000-0000-4000-8000-'+String(200+ ++window.testPostSeq).padStart(12,'0'),author_id:window.testOwner,published:false,created_at:new Date(Date.now()+window.testPostSeq*1000).toISOString()};window.testPosts.unshift(item);return res([item],201)}
+  if(method==='PATCH'){const row=window.testPosts.find(x=>x.id===id);if(!row)return res([]);Object.assign(row,body);return res([row])}
+  if(method==='DELETE'){const row=window.testPosts.find(x=>x.id===id);window.testPosts=window.testPosts.filter(x=>x.id!==id);return res(row?[row]:[])}
+  return res(window.testPosts.filter(x=>(!id||x.id===id)&&(!u.searchParams.has('author_id')||x.author_id===window.testOwner)&&(!u.searchParams.has('published')||x.published)).slice(Number(u.searchParams.get('offset')||0),Number(u.searchParams.get('offset')||0)+Number(u.searchParams.get('limit')||100)));
+ }
+ if(p==='/rest/v1/rpc/social_post_counts')return res(body.targets.map(id=>({post_id:id,likes:window.testLikes.filter(x=>x===id).length,comments:window.testComments.filter(x=>x.post_id===id).length,liked:window.testLikes.includes(id)})));
+ if(p==='/rest/v1/social_likes'){if(method==='POST')window.testLikes.push(body.post_id);if(method==='DELETE')window.testLikes=window.testLikes.filter(x=>x!==u.searchParams.get('post_id').slice(3));return res([])}
+ if(p==='/rest/v1/social_comments'){if(method==='POST'){window.testComments.push({...body,id:'10000000-0000-4000-8000-000000000390',author_id:window.testOwner,created_at:new Date().toISOString()});return res([])}return res(window.testComments.filter(x=>x.post_id===u.searchParams.get('post_id').slice(3)))}
+ if(p==='/rest/v1/rpc/post_comment_names')return res([{user_id:window.testOwner,display_name:'Test Account'}]);
+ if(p==='/rest/v1/rpc/can_share_post')return res(true);
  if(p==='/rest/v1/profile_visibility')return res(window.testPrivacy);
  if(p==='/rest/v1/rpc/save_profile_privacy'){window.testPrivacy=body.rules;return res(body.rules.length);}
  if(p==='/rest/v1/rpc/read_profile_card')return res({user_id:window.testViewer,username:'testfriend',display_name:'Test Friend',designation:'Test Engineer',bio:'Contact bio'});
@@ -230,7 +250,30 @@ const post=String.raw`
   const chatMenu=$('dm-clear-chat').closest('details');check(chatMenu&&!chatMenu.open,'Chat menu not collapsed');chatMenu.querySelector('summary').click();check(chatMenu.open,'Chat menu not opened');$('dm-clear-chat').click();await wait(()=>$('dm-history').textContent.includes('No messages yet'));
   check(window.testDirect.every(m=>m.hiddenForMe),'Clear history failed');
   chatMenu.querySelector('summary').click();$('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(!$('dm-contacts').querySelector('.conversation-btn'),'Deleted conversation still listed');check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
+  document.querySelector('[data-page=posts]').click();await wait(()=>$('feed-list').textContent.includes('No posts yet'));await new Promise(r=>setTimeout(r,100));
+  check(!document.body.innerText.includes('Development preview:')&&!document.body.innerText.includes('Keep sensitive records offline until production review.'),'Preview warnings remain');
+  $('post-create').click();$('post-caption').value='First post';$('post-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('feed-list').textContent.includes('First post')&&!$('post-compose-dialog').open);await new Promise(r=>setTimeout(r,100));
+  $('post-create').click();$('post-caption').value='Photo post';
+  const mediaData=new DataTransfer();mediaData.items.add(new File([photo],'post.png',{type:'image/png'}));$('post-file').files=mediaData.files;
+  $('post-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('feed-list').textContent.includes('Photo post')&&!$('post-compose-dialog').open);await new Promise(r=>setTimeout(r,100));
+  let postCard=$('feed-list').querySelector('.social-post');check(postCard.textContent.includes('Photo post')&&window.testMedia.size===1,'Media upload or timeline order failed');
+  [...postCard.querySelectorAll('button')].find(b=>b.textContent==='View photo').click();await wait(()=>postCard.querySelector('.post-media-preview img'));await new Promise(r=>setTimeout(r,100));
+  check(postCard.querySelector('.post-media-preview img').src.startsWith('blob:'),'Media not rendered privately');
+  [...postCard.querySelectorAll('button')].find(b=>b.textContent.includes('Like')).click();await wait(()=>postCard.textContent.includes('1 likes'));await new Promise(r=>setTimeout(r,100));
+  [...postCard.querySelectorAll('button')].find(b=>b.textContent==='Comment').click();await wait(()=>$('post-comments-dialog').open);await new Promise(r=>setTimeout(r,100));
+  $('post-comment-text').value='Test comment';$('post-comment-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('post-comment-list').textContent.includes('Test comment')&&postCard.textContent.includes('1 comments'));await new Promise(r=>setTimeout(r,100));$('post-comments-close').click();
+  [...postCard.querySelectorAll('button')].find(b=>b.textContent==='Share').click();$('post-share-contact').value=window.testViewer;$('post-share-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('cloud-status').textContent.includes('Post sent'));await new Promise(r=>setTimeout(r,100));
+  const postMessage=window.testDirect.at(-1),[,piv,pcipher]=postMessage.body.split('.');
+  const postPayload=JSON.parse(dec.decode(await subtle.decrypt({name:'AES-GCM',iv:un(piv),additionalData:aad2(window.testOwner,window.testViewer)},peerKey,un(pcipher))));
+  check(postPayload.post.id===window.testPosts[0].id&&!postPayload.body.includes('Photo post'),'Post reference not encrypted');
+  document.querySelector('[data-page=me]').click();await wait(()=>$('me-list').textContent.includes('Photo post'));await new Promise(r=>setTimeout(r,100));
+  $('me-create').click();$('post-caption').value='Private note';$('post-audience').value='me';$('post-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('me-list').textContent.includes('Private note'));await new Promise(r=>setTimeout(r,100));
+  check($('me-list').querySelector('.social-post').textContent.includes('Only me'),'Private timeline audience not displayed');
+  const privateCard=$('me-list').querySelector('.social-post');privateCard.querySelector('summary').click();[...privateCard.querySelectorAll('button')].find(b=>b.textContent==='Delete post').click();await wait(()=>!$('me-list').textContent.includes('Private note'));await new Promise(r=>setTimeout(r,100));
+  document.querySelector('[data-page=people]').click();await new Promise(r=>setTimeout(r,250));$('app-contacts').querySelector('button').click();await wait(()=>$('dm-history').textContent.includes('Shared post'));await new Promise(r=>setTimeout(r,100));
+  [...$('dm-history').querySelectorAll('button')].find(b=>b.textContent==='Open post').click();await wait(()=>$('post-view-dialog').open&&$('post-view-content').textContent.includes('Photo post'));await new Promise(r=>setTimeout(r,100));$('post-view-close').click();
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
+  check(!$('feed-list').textContent&&!$('me-list').textContent&&!$('post-view-content').textContent,'Logout retained social data');
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
   check(!$('app-username').value,'Logout left username');
@@ -259,9 +302,9 @@ async function browserTest(){
   assert(target,'Browser test page not found');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
-  let state;for(let i=0;i<600;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
+  let state;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: three-dot menus, polling stability, privacy, message deletion, chat clearing, appearance and collaboration passed.');
+  console.log('Browser smoke: posts, media, chronological timeline, likes, comments, encrypted post share, private post deletion and previous collaboration passed.');
  }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});
