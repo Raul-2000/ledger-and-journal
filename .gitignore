@@ -1,8 +1,63 @@
-# Prevent accidental commits of private exports
+# Private financial records and exports
 *.json
 *.csv
+*.xls
 *.xlsx
+*.ods
 *.pdf
+*.docx
 *.bak
-.env*
+*.backup
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.zip
+*.tar
+*.gz
+ledger_journal_backup_*
+ledger_journal_report_*
+
+# Private media and screenshots (add deliberate public assets separately)
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.heic
+*.mp4
+*.webm
+screenshots/
+uploads/
 backups/
+exports/
+private/
+personal/
+downloads/
+
+# Environment variables, credentials, and private keys
+.env*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+.npmrc
+.netrc
+credentials/
+secrets/
+service-account*
+supabase/.temp/
+
+# Local development and generated files
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+Thumbs.db
