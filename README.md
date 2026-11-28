@@ -11,7 +11,7 @@ Ledger & Journal is a lightweight financial record-keeping and collaboration app
 | **Cloud edition** | **[Launch Ledger & Journal](https://raul-2000.github.io/ledger-and-journal/cloud.html)** | Multiple ledgers, cloud synchronization, sharing, messaging, and posts |
 | **Offline edition** | **[Open the offline register](https://raul-2000.github.io/ledger-and-journal/)** | Local payment records and journals without an account |
 
-**[Learning centre & AI](https://raul-2000.github.io/ledger-and-journal/learn.html)** — free educational articles and optional browser-based AI, no account required.
+**[Learning centre & AI](https://raul-2000.github.io/ledger-and-journal/learn.html)** — free educational articles and Gemini AI (sign-in required for AI).
 
 No installation is required. Open either edition in a modern desktop or mobile browser. The cloud edition is an actively developed preview; use sample data until independent security review and live multi-account validation are complete.
 
@@ -59,11 +59,12 @@ No installation is required. Open either edition in a modern desktop or mobile b
 
 ### Financial learning centre and AI
 
-- Read eight original, source-linked guides on budgeting, saving, emergency funds, borrowing, investing, money habits and fraud awareness.
-- Search and filter by topic; follow original readings from SEBI, RBI, Morgan Housel, Berkshire Hathaway and Vanguard.
-- Ask general financial education questions using Chrome's on-device Gemini Nano Prompt API where supported. No website API key or paid API plan is required.
-- On unsupported browsers, copy a study prompt and open ChatGPT or Gemini separately. The app does not automatically transmit questions or ledger data to either service.
-- The on-device model may require a substantial first download and compatible desktop hardware. Mobile devices are not currently supported by Chrome's built-in model. AI responses may be wrong and are not financial advice. The learning page does not access the ledger or save AI prompts.
+- Read eight original, source-linked guides on budgeting, savings, emergency funds, borrowing, investing, money habits and fraud awareness.
+- Search and filter by topic; follow readings from SEBI, RBI, Morgan Housel, Berkshire Hathaway and Vanguard.
+- Signed-in users can ask general financial education questions with Google Gemini on desktop and mobile. Requests go through an authenticated Supabase Edge Function, not a browser model.
+- The administrator configures `GEMINI_API_KEY` in Supabase Edge Function Secrets. Never commit it to GitHub. The model defaults to `gemini-3.5-flash-lite`; optionally set `GEMINI_MODEL` to a supported text model.
+- Application limits: 10 requests per account per UTC day, 100 total per UTC day and 5 total per minute. Actual Google quotas and pricing depend on the API project. No billing change is made by this app.
+- Only the submitted question is sent to Google; never include personal or financial data. Free-tier requests may be used by Google to improve products. The app does not save questions or answers. AI is educational, not personalized financial advice.
 
 ## Getting started
 
@@ -160,7 +161,8 @@ The frontend uses native HTML, CSS, and JavaScript, including Web Crypto and Can
 | --- | --- |
 | [cloud.html](cloud.html) | Cloud workspace, ledger tools, account management, contacts, chat, and social feed |
 | [index.html](index.html) | Standalone offline payment register and journal |
-| [learn.html](learn.html) and [learn.js](learn.js) | Public learning centre and optional on-device AI |
+| [learn.html](learn.html) and [learn.js](learn.js) | Public learning centre and article filters |
+| [supabase/functions/finance-ai/index.ts](supabase/functions/finance-ai/index.ts) | Authenticated server-side Gemini proxy |
 | [CLOUD_PREVIEW.md](CLOUD_PREVIEW.md) | Technical notes, deployment configuration, security limitations, and development history |
 | [tests/](tests/) | Browser regression tests for authentication, layout, collaboration, messaging, posts, and sessions |
 | [.github/workflows/](.github/workflows/) | Automated GitHub checks |
