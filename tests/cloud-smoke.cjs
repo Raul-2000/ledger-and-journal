@@ -251,7 +251,7 @@ const post=String.raw`
   check(window.testDirect.every(m=>m.hiddenForMe),'Clear history failed');
   chatMenu.querySelector('summary').click();$('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(!$('dm-contacts').querySelector('.conversation-btn'),'Deleted conversation still listed');check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
   document.querySelector('[data-page=posts]').click();await wait(()=>$('feed-list').textContent.includes('No posts yet'));await new Promise(r=>setTimeout(r,100));
-  check(!document.body.textContent.includes('Development preview:')&&!document.body.textContent.includes('Keep sensitive records offline until production review.'),'Preview warnings remain');
+  check(!document.body.innerText.includes('Development preview:')&&!document.body.innerText.includes('Keep sensitive records offline until production review.'),'Preview warnings remain');
   $('post-create').click();$('post-caption').value='First post';$('post-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('feed-list').textContent.includes('First post')&&!$('post-compose-dialog').open);await new Promise(r=>setTimeout(r,100));
   $('post-create').click();$('post-caption').value='Photo post';
   const mediaData=new DataTransfer();mediaData.items.add(new File([photo],'post.png',{type:'image/png'}));$('post-file').files=mediaData.files;
