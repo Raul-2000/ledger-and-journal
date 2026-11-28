@@ -1,7 +1,7 @@
-name: Cloud preview checks
+name: Cloud production-readiness checks
 on:
   push:
-    branches: [cloud-v2, workspace-v3, workspace-v31, chat-v32, chat-v33, sharing-v34, appearance-v35, chat-delete-v36, chat-menu-v37, social-feed-v40, auth-design-v41, auth-layout-fix-v42]
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node tests/repository-safety.cjs
       - run: node tests/learn.cjs
       - run: node tests/auth-layout.cjs
       - run: node tests/cloud-smoke.cjs
