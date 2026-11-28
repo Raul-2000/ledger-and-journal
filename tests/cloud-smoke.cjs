@@ -14,7 +14,7 @@ const offline=fs.readFileSync('index.html','utf8');assert(offline.includes('href
 console.log('JavaScript syntax, CSP and memory-only checks passed.');
 const pre=String.raw`
 window.testCalls=[];
-window.testRows=[];window.testDirect=[];window.testProfile=null;window.testContacts=[];
+window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
@@ -34,6 +34,15 @@ window.fetch=async (url,o={})=>{
  if(p==='/rest/v1/rpc/chat_peer_key'){
   if(!window.testPeerPair)window.testPeerPair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
   let j=await crypto.subtle.exportKey('jwk',window.testPeerPair.publicKey);return res({kty:j.kty,crv:j.crv,x:j.x,y:j.y});
+ }
+ if(p==='/rest/v1/profile_details'){
+  if(method==='POST'||method==='PATCH'){window.testDetails={...window.testDetails,user_id:window.testOwner,...body};return res([window.testDetails]);}
+  if(u.searchParams.get('user_id')?.startsWith('in.'))return res([{user_id:window.testViewer,designation:'Test Engineer',bio:'Contact bio'}]);
+  return res(window.testDetails?[window.testDetails]:[]);
+ }
+ if(p==='/rest/v1/account_preferences'){
+  if(method==='POST'||method==='PATCH'){window.testPrefs={user_id:window.testOwner,theme:'system',background:'none',background_image:null,date_of_birth:null,...window.testPrefs,...body};return res([window.testPrefs]);}
+  return res(window.testPrefs?[window.testPrefs]:[]);
  }
  if(p==='/rest/v1/profiles'){
   if(method==='POST'||method==='PATCH'){window.testProfile={user_id:window.testOwner,...body};return res([window.testProfile]);}
@@ -78,6 +87,7 @@ const post=String.raw`
   $('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));
   await wait(()=>$('cloud-status').textContent.includes('workspace is ready'));
   check($('app-username').value===''&&$('app-username').placeholder==='Enter username','New account username not blank');
+  check(!document.querySelector('.top #period-top')&&!document.querySelector('.top #app-sync-state'),'Ledger details remain in global header');
   $('app-recent').querySelector('button').click();
   await wait(()=>$('cloud-peer').options.length===2&&$('cloud-messages').textContent.includes('No messages'));
   check(!document.querySelector('.shell').hidden,'Ledger not visible');
@@ -101,12 +111,31 @@ const post=String.raw`
   await wait(()=>$('cloud-messages').textContent.includes('Encrypted message'));
   check(!$('cloud-messages').textContent.includes('private synthetic text'),'Wrong key revealed message');
   $('app-menu-profile').click();check(!$('page-settings').hidden,'Settings not visible');
-  $('app-display-name').value='Test Account';$('app-username').value='testaccount';$('app-discoverable').checked=true;$('app-profile-form').dispatchEvent(new Event('submit',{cancelable:true}));
+  const canvas=document.createElement('canvas');canvas.width=80;canvas.height=60;const ctx=canvas.getContext('2d');ctx.fillStyle='#46765a';ctx.fillRect(0,0,80,60);const photo=await new Promise(r=>canvas.toBlob(r,'image/png'));
+  function upload(id){const dt=new DataTransfer();dt.items.add(new File([photo],'test.png',{type:'image/png'}));$(id).files=dt.files;$(id).dispatchEvent(new Event('change',{bubbles:true}));}
+  $('app-display-name').value='Test Account';$('app-username').value='testaccount';$('app-discoverable').checked=true;
+  $('app-bio').value='Test biography';$('app-designation').value='Engineer';$('app-dob').value='2000-01-01';upload('app-avatar-file');
+  await wait(()=>$('app-profile-photo').querySelector('img'));await new Promise(r=>setTimeout(r,100));
+  $('app-profile-form').dispatchEvent(new Event('submit',{cancelable:true}));
   await wait(()=>$('app-account-name').textContent==='Test Account');
+  check(window.testDetails.bio==='Test biography'&&window.testDetails.designation==='Engineer'&&window.testDetails.avatar.startsWith('data:image/jpeg;base64,'),'Profile details not saved');
+  check(window.testPrefs.date_of_birth==='2000-01-01'&&!('date_of_birth' in window.testDetails),'DOB not private');
+  check($('app-avatar').querySelector('img'),'Saved photo not displayed');
+  $('app-menu-appearance').click();check(!$('setting-appearance').hidden,'Appearance not visible');
+  $('app-theme').value='dark';$('app-theme').dispatchEvent(new Event('change'));
+  $('app-wallpaper').value='forest';$('app-wallpaper').dispatchEvent(new Event('change'));
+  check(document.documentElement.dataset.theme==='dark'&&document.body.dataset.wallpaper==='yes','Dark forest preview failed');
+  $('app-wallpaper').value='custom';$('app-wallpaper').dispatchEvent(new Event('change'));upload('app-background-file');
+  await wait(()=>document.body.style.getPropertyValue('--wallpaper').includes('data:image/jpeg'));await new Promise(r=>setTimeout(r,100));
+  $('app-appearance-form').dispatchEvent(new Event('submit',{cancelable:true}));
+  await wait(()=>$('cloud-status').textContent.includes('Appearance saved'));
+  check(window.testPrefs.theme==='dark'&&window.testPrefs.background==='custom'&&window.testPrefs.background_image.startsWith('data:image/jpeg;base64,'),'Appearance not saved');
+  
   document.querySelector('[data-page=people]').click();await new Promise(r=>setTimeout(r,200));check(!$('page-people').hidden,'People page not visible');
   $('app-search-handle').value='testf';$('app-user-search').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('app-search-results').textContent.includes('Test Friend'));
   $('app-search-results').querySelector('button').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));
   window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));await new Promise(r=>setTimeout(r,100));
+  const profileButton=[...$('app-contacts').querySelectorAll('button')].find(b=>b.textContent==='Profile');profileButton.click();check($('contact-profile-dialog').open&&$('contact-profile-details').textContent.includes('Test Engineer'),'Contact profile missing');$('contact-profile-close').click();
   $('app-contacts').querySelector('button').click();await wait(()=>$('dm-crypto-status').dataset.state==='ready');await new Promise(r=>setTimeout(r,100));
   $('dm-text').value='direct secret';
   const shift=new KeyboardEvent('keydown',{key:'Enter',shiftKey:true,bubbles:true,cancelable:true});$('dm-text').dispatchEvent(shift);
@@ -115,6 +144,7 @@ const post=String.raw`
   check(enter.defaultPrevented,'Enter not intercepted');
   await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
   check(!JSON.stringify(window.testDirect).includes('direct secret'),'Direct message plaintext leak');
+  check($('cloud-status').hidden&&!$('cloud-status').textContent.includes('Encrypted message sent'),'Routine message status still displayed');
   
   check(window.testDirect[0].body.startsWith('lj-e2ee-v2.'),'Wrong automatic envelope version');
   check(window.testIdentity&&!window.testIdentity.public_key.d&&window.testIdentity.wrapped_key,'Missing wrapped identity');
@@ -163,8 +193,11 @@ const post=String.raw`
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
   check(!$('app-username').value,'Logout left username');
+  check(!$('app-avatar').querySelector('img')&&!$('app-bio').value&&!$('app-dob').value&&document.body.dataset.wallpaper==='no','Logout left profile/appearance data');
+  $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';$('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('cloud-status').textContent.includes('workspace is ready')&&!$('cloud-account').hidden);
+  check(document.documentElement.dataset.theme==='dark'&&document.body.dataset.wallpaper==='yes'&&$('app-avatar').querySelector('img')&&$('app-dob').value==='2000-01-01','Saved account preferences did not reload');
   document.body.setAttribute('data-smoke','PASS');
- }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.message);console.error(e)}
+ }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.stack||e.message);console.error(e)}
 })();
 `;
 const hash=x=>"'sha256-"+crypto.createHash('sha256').update(x).digest('base64')+"'";
@@ -179,15 +212,15 @@ async function browserTest(){
  let socket;
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  try{
-  let port;for(let i=0;i<100;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch(e){}await delay(100)}
+  let port;for(let i=0;i<250;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch(e){}await delay(100)}
   assert(port,'Chrome debug port unavailable');
   let target;for(let i=0;i<100;i++){const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.startsWith('file:'));if(target)break;await delay(100)}
   assert(target,'Browser test page not found');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
-  let state;for(let i=0;i<300;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
+  let state;for(let i=0;i<450;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: direct sharing, encrypted ledger card, remote revision synchronization and previous chat/ledger checks passed.');
+  console.log('Browser smoke: private profile fields, photo uploads, appearance persistence, clean header and existing collaboration passed.');
  }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});
