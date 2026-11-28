@@ -1,7 +1,7 @@
 name: Cloud preview checks
 on:
   push:
-    branches: [cloud-v2, workspace-v3, workspace-v31, chat-v32, chat-v33, sharing-v34, appearance-v35, chat-delete-v36, chat-menu-v37, social-feed-v40]
+    branches: [cloud-v2, workspace-v3, workspace-v31, chat-v32, chat-v33, sharing-v34, appearance-v35, chat-delete-v36, chat-menu-v37, social-feed-v40, auth-design-v41]
   pull_request:
     branches: [main]
 permissions:
@@ -13,3 +13,4 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: node tests/cloud-smoke.cjs
+      - run: node tests/cloud-smoke.cjs --token-hash
