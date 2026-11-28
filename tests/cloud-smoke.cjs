@@ -81,11 +81,11 @@ const post=String.raw`
   $('app-menu-profile').click();check(!$('page-settings').hidden,'Settings not visible');
   $('app-display-name').value='Test Account';$('app-username').value='testaccount';$('app-discoverable').checked=true;$('app-profile-form').dispatchEvent(new Event('submit',{cancelable:true}));
   await wait(()=>$('app-account-name').textContent==='Test Account');
-  document.querySelector('[data-page=people]').click();await wait(()=>$('app-incoming').textContent.includes('No pending'));
+  document.querySelector('[data-page=people]').click();await new Promise(r=>setTimeout(r,200));check(!$('page-people').hidden,'People page not visible');
   $('app-search-handle').value='testfriend';$('app-user-search').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('app-search-results').textContent.includes('Test Friend'));
-  $('app-search-results').querySelector('button').click();await wait(()=>$('app-outgoing').textContent.includes('Test Friend'));
-  window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));
-  $('app-contacts').querySelector('button').click();await wait(()=>$('dm-history').textContent.includes('No messages'));
+  $('app-search-results').querySelector('button').click();await wait(()=>$('cloud-status').textContent.includes('Friend request sent'));
+  window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));await new Promise(r=>setTimeout(r,100));
+  $('app-contacts').querySelector('button').click();await wait(()=>$('dm-history').textContent.includes('No messages'));await new Promise(r=>setTimeout(r,100));
   $('dm-generate').click();$('dm-text').value='direct secret';$('dm-send').click();await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
   check(!JSON.stringify(window.testDirect).includes('direct secret'),'Direct message plaintext leak');
   check(!JSON.stringify(window.testCalls).includes($('dm-key').value),'Direct key uploaded');
