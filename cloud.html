@@ -1,0 +1,433 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RnsPfheIub1YNUWCi1LFc7Byt4qErryIzsbaIgaXFiY=' 'sha256-eIHB/AlSkXWHBRbHb8qCiB/G/8pm1v5DeeaGN9WPZGk=' 'sha256-O5l3rg8H5CbsLQqBQQtNWqRXdvN/z2Itfkk6hhwmsPk='; style-src 'unsafe-inline'; connect-src https://dwclnbxglwtmzxvllboq.supabase.co; img-src 'none'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ledger &amp; Journal | Cloud Preview</title><style>
+*{box-sizing:border-box}body{margin:0;color:#333;background:#ecf0f3;font:14px Arial,Helvetica,sans-serif}a{color:#285a83;text-decoration:none}a:hover{text-decoration:underline}.top{background:#304d65;color:white;border-bottom:1px solid #1d3447;padding:14px 22px;display:flex;align-items:center;justify-content:space-between}.brand{font-size:20px;font-weight:normal;letter-spacing:.1px}.top small{color:#dce4eb}.shell{display:flex;max-width:1500px;margin:auto;min-height:calc(100vh - 52px)}aside{background:#f6f7f8;border-right:1px solid #ccd2d7;width:215px;flex:none;padding:23px 0}aside h4{margin:0 18px 12px;font-size:11px;letter-spacing:.8px;color:#777}aside a{display:block;padding:12px 18px;border-left:3px solid transparent;color:#3f4d58}aside a:hover,aside a.active{background:#e2e9ef;border-left-color:#3e7199;text-decoration:none;color:#284d6c}aside .sidefoot{font-size:12px;line-height:1.6;margin:26px 18px;color:#777;border-top:1px solid #d4d8dc;padding-top:15px}main{min-width:0;flex:1;padding:22px 28px 32px}.crumb{color:#777;font-size:12px;margin-bottom:15px}h1{font-size:26px;font-weight:normal;margin:0 0 6px;color:#333}h2{font-size:15px;margin:0;font-weight:bold}.sub{margin:0 0 20px;color:#666}.panel{background:#fff;border:1px solid #c8d0d6;margin-bottom:19px;border-radius:2px}.panel-title{background:#f4f5f6;border-bottom:1px solid #c8d0d6;padding:11px 14px;color:#344b60}.panel-body{padding:14px}.totalstrip{display:flex;flex-wrap:wrap;background:white;border:1px solid #c8d0d6;border-top:3px solid #4a7393;margin-bottom:20px}.totalstrip>div{flex:1;min-width:175px;padding:16px 17px;border-right:1px solid #dde1e5}.totalstrip>div:last-child{border-right:0}.totalstrip small{display:block;color:#666;margin-bottom:8px}.totalstrip strong{display:block;font-weight:normal;font-size:23px;color:#29445e}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;background:#e8edf1;color:#354a5b;font-weight:bold}td,th{padding:9px 10px;border-bottom:1px solid #dce1e5;vertical-align:top}tbody tr:nth-child(even){background:#f7f8f9}tbody tr:hover{background:#edf3f7}tfoot td{font-weight:bold;background:#e8edf1}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.center{text-align:center}.muted{color:#777;font-size:12px}.track{background:#e8edf1;height:12px;margin-top:2px;min-width:75px}.track span{display:block;height:100%;background:#527b9d}.tools{display:flex;gap:9px;align-items:end;flex-wrap:wrap;padding:12px 14px;background:#fafafa;border-bottom:1px solid #d8dde2}.tools label{font-size:12px;color:#555;display:block}.tools label span{display:block;margin-bottom:5px}input,select,button{font:13px Arial,Helvetica,sans-serif;border:1px solid #bfc7ce;border-radius:3px;background:white;color:#333;padding:8px 10px;height:34px}input{width:190px}button{cursor:pointer;background:#f5f5f5}button:hover{background:#e5e9ed}.primary{background:#47749a;color:white;border-color:#3d6689}.primary:hover{background:#355f81}.table-wrap{overflow-x:auto}.ledger{min-width:850px}.summaryline{padding:10px 14px;color:#666;font-size:12px;border-top:1px solid #d8dde2}.notes{line-height:1.7;margin:0;padding-left:19px}.footer{font-size:12px;color:#777;padding-top:5px}section{scroll-margin-top:12px}@media(max-width:850px){aside{width:165px}main{padding:15px}.cols{grid-template-columns:1fr}}@media(max-width:580px){.top{padding:12px;display:block}.top small{display:block;margin-top:5px}.shell{display:block}aside{width:100%;padding:0;display:flex;overflow:auto;border-bottom:1px solid #c8d0d6}aside h4,aside .sidefoot{display:none}aside a{white-space:nowrap;padding:11px 12px;border-left:0;border-bottom:3px solid transparent}aside a.active{border-bottom-color:#3e7199}main{padding:14px 10px}.totalstrip>div{min-width:50%;border-bottom:1px solid #ddd}.totalstrip strong{font-size:20px}}@media print{body{background:#fff;font-size:10px}.top{background:white;color:#222;border-bottom:1px solid #aaa;padding:0 0 10px}.top small{color:#555}aside,.tools,.crumb,.footer{display:none}main{padding:0}.shell{display:block}.cols{grid-template-columns:1fr 1fr;gap:10px}.panel{break-inside:avoid}.ledger{min-width:0;font-size:9px}.ledger td,.ledger th{padding:5px 4px}.table-wrap{overflow:visible}#register{break-before:page}.totalstrip strong{font-size:17px}.track span{background:#527b9d!important;print-color-adjust:exact}}
+
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field{display:block;font-size:13px;color:#444}.field>span{display:block;font-weight:bold;margin-bottom:5px}.field input,.field select,.field textarea{width:100%}.field textarea,textarea{font:13px Arial,Helvetica,sans-serif;border:1px solid #bfc7ce;border-radius:3px;padding:8px;resize:vertical;min-height:72px;width:100%}.wide{grid-column:1/-1}.form-actions{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}.status{background:#fffbea;border:1px solid #e0d4a7;padding:10px 12px;margin-bottom:16px;color:#665521;font-size:13px;line-height:1.5}.status.ok{background:#f4f8f3;border-color:#c9d9c5;color:#42603c}.right{float:right}.smallbtn{padding:4px 8px;height:26px;font-size:12px}.danger{color:#9d3636}.actions{white-space:nowrap}.ledger{min-width:1050px}.note-cell{min-width:180px;white-space:pre-wrap;overflow-wrap:anywhere}.form-heading{display:flex;align-items:center;justify-content:space-between}.error{color:#a52a2a;font-size:13px}.general-note{white-space:pre-wrap;overflow-wrap:anywhere}.scroll-month{max-height:480px;overflow:auto}.checkline{display:flex;align-items:center;gap:7px;margin-top:9px}.checkline input{width:auto;height:auto}.reference{overflow-wrap:anywhere}.panel-title h2{line-height:1.5} [hidden]{display:none!important} @media(max-width:850px){.formgrid{grid-template-columns:1fr 1fr}}@media(max-width:580px){.formgrid{grid-template-columns:1fr}.tools label{flex:1;min-width:130px}.tools input,.tools select{width:100%}}@media print{.no-print,.status,#entry,.actions{display:none!important}.ledger{min-width:0}.scroll-month{max-height:none;overflow:visible}.note-cell{min-width:0}.panel{break-inside:auto}}
+
+.note-tools{margin-top:0}.journal-table{min-width:680px}.journal-table td{line-height:1.55}.journal-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:220px}.journal-title{font-weight:bold;margin-bottom:4px}.journal-date{white-space:nowrap}.journal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.note-message{margin-top:10px}.note-message:empty{display:none}.journal-table .actions{width:115px}.journal-meta{color:#777;font-size:12px}.journal-tools input[type=date]{width:145px}.journal-tools select{max-width:190px}.journal-tools input[type=search]{width:180px}@media(max-width:580px){.journal-tools input,.journal-tools select{width:100%!important;max-width:none}}@media print{.journal-table{min-width:0;font-size:10px}.journal-text{min-width:0}#notes{break-before:page}}
+.cloud-viewer #entry,.cloud-viewer #add,.cloud-viewer #add-top,.cloud-viewer #note-form,.cloud-viewer .actions,.cloud-viewer #restore,.cloud-viewer #clear-register{display:none!important}#keep-local,#keep-local + span{display:none}#backup .checkline{display:none} @media print{#cloud-console{display:none!important}}</style></head><body><header class="top"><div class="brand">Ledger &amp; Journal</div><small id="period-top">Payment Register | No payments</small></header>
+<div id="cloud-console" style="max-width:1450px;margin:18px auto;padding:0 18px">
+<section class="panel"><div class="panel-title"><h2>Cloud accounts — preview</h2></div><div class="panel-body">
+<p class="status">Development preview: use test data only. Server permissions and HTTPS are enabled; end-to-end encryption and full browser security testing are not yet complete. <a href="./index.html">Open the offline edition</a>.</p>
+<div id="cloud-status" role="status" class="muted" aria-live="polite"></div>
+<form id="cloud-login" autocomplete="on" class="formgrid"><label class="field"><span>Email</span><input id="cloud-email" type="email" autocomplete="username" required maxlength="254"></label><label class="field"><span>Password</span><input id="cloud-password" type="password" autocomplete="current-password" required maxlength="128"></label><div class="form-actions"><button class="primary" type="submit">Sign in</button><button type="button" id="cloud-register">Register</button><button type="button" id="cloud-recover">Reset password</button></div></form>
+<div id="cloud-account" hidden><div class="form-actions"><strong id="cloud-user"></strong><button id="cloud-logout" type="button">Sign out</button><button id="cloud-refresh" type="button">Refresh ledgers</button><button id="cloud-close" type="button" hidden>Close ledger</button></div>
+<p class="muted">Your account ID: <span id="cloud-uid"></span>. Login sessions remain in memory only. Sign in again after reloading.</p>
+<div class="formgrid"><label class="field"><span>My ledgers / shared with me</span><select id="cloud-ledger-list"></select></label><div class="form-actions"><button id="cloud-open" type="button" class="primary">Open</button></div><label class="field"><span>New ledger name</span><input id="cloud-name" maxlength="120" placeholder="e.g. Project accounts"></label></div>
+<div class="form-actions"><button id="cloud-create" type="button">Create ledger</button></div>
+<div class="formgrid" style="margin-top:16px"><label class="field"><span>Request access: ledger ID or shared link</span><input id="cloud-request-id" maxlength="2048"></label><label class="field"><span>Requested permission</span><select id="cloud-request-level"><option value="viewer">View only</option><option value="editor">Edit</option></select></label><div class="form-actions"><button id="cloud-request" type="button">Request access</button></div></div>
+<div id="cloud-selected" hidden><hr><h2 id="cloud-selected-title"></h2><div class="form-actions"><button id="cloud-save" class="primary" type="button">Save changes to cloud</button><button id="cloud-reload" type="button">Reload saved records</button><button id="cloud-share" type="button">Get request link</button><button id="cloud-ask-edit" type="button">Request edit access</button><button id="cloud-rename" type="button">Rename ledger</button></div><p id="cloud-dirty" role="status" class="muted"></p>
+<label class="field" id="cloud-link-wrap" hidden><span>Share this link — sign-in and owner approval required</span><input id="cloud-link" readonly></label>
+<section id="cloud-owner" hidden><h2 style="margin-top:15px">Access management</h2><p class="muted">Share the request link; approve the requester ID after confirming their identity separately.</p><div id="cloud-requests"></div><div id="cloud-members"></div><details><summary>Recent activity</summary><div id="cloud-audit"></div></details></section>
+<section style="margin-top:16px"><h2>Private messages in this ledger</h2><p class="muted">Messages are available to their sender and recipient. They are not end-to-end encrypted. Do not send secrets or sensitive files in this preview.</p><div id="cloud-messages" style="max-height:300px;overflow:auto"></div><div class="formgrid" style="margin-top:10px"><label class="field"><span>Recipient</span><select id="cloud-peer"></select></label><label class="field wide"><span>Message</span><textarea id="cloud-message" maxlength="20000"></textarea></label><label class="field wide"><span>Optional attachment (PDF/PNG/JPEG/WebP, max 10 MB)</span><input id="cloud-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp"></label></div><div class="form-actions"><button id="cloud-send" type="button" class="primary">Send message</button><button id="cloud-inbox" type="button">Refresh messages</button></div></section>
+</div></div></div></section></div><div class="shell" hidden><aside><h4>ACCOUNTS</h4><a class="active" href="#overview">Account overview</a><a href="#monthly">Monthly statement</a><a href="#register">Payment register</a><a href="#notes">Dated notes</a><a href="#backup">Backup &amp; restore</a><div class="sidefoot">Personal or project records<br>Currency: INR<br>Clean reusable register<br>Offline edition</div></aside><main>
+<div class="crumb">Accounts / Payment register</div><section id="overview"><h1>Payment register</h1><p class="sub" id="period-description">Track payments and dated notes.</p><div class="status" id="storage-status" role="status"></div><div class="totalstrip"><div><small>Total recorded payments</small><strong id="total">—</strong></div><div><small>Payees</small><strong id="payee-count">—</strong></div><div><small>Loan-funded payments</small><strong id="loan-total">—</strong></div><div><small>Transactions</small><strong id="transactions">—</strong></div></div>
+<div class="tools no-print" style="margin-bottom:18px;border:1px solid #c8d0d6;background:#fff"><button class="primary" id="add-top">+ Add payment</button><button id="backup-top">Download backup</button><button id="print-top">Print statement</button><button id="report-pdf" type="button">Export PDF</button><button id="report-png" type="button">Export PNG</button><span class="muted" id="report-status" role="status"></span><span class="muted">New entries are included in totals and charts immediately.</span></div>
+<div class="cols"><section id="monthly" class="panel"><div class="panel-title"><h2>Monthly statement</h2></div><div class="scroll-month"><table><thead><tr><th>Month</th><th class="num">Paid (₹)</th><th>Relative amount</th></tr></thead><tbody id="month-body"></tbody><tfoot><tr><td>Total</td><td class="num" id="month-total"></td><td></td></tr></tfoot></table></div></section><div><section class="panel"><div class="panel-title"><h2>Payment classification</h2></div><table><thead><tr><th>Recorded label</th><th class="num">Amount (₹)</th><th class="num">Share</th></tr></thead><tbody id="method-body"></tbody><tfoot><tr><td>Total</td><td class="num" id="method-total"></td><td class="num" id="method-share"></td></tr></tfoot></table><div class="summaryline">Loan-funded payments count once. Use the reference or notes field to record transfer details if known.</div></section><section class="panel"><div class="panel-title"><h2>Payee accounts</h2></div><table><thead><tr><th>Paid to</th><th class="num">Entries</th><th class="num">Paid (₹)</th></tr></thead><tbody id="payee-body"></tbody></table></section><section class="panel"><div class="panel-title"><h2>Notebook reconciliation</h2></div><table><tbody id="recon-body"></tbody></table><div class="summaryline">Notebook page totals reflect current records. New entries are separate unless linked to a notebook page.</div></section></div></div></section>
+<section id="entry" class="panel no-print" hidden><div class="panel-title form-heading"><h2 id="entry-title">Add payment</h2><button id="close-entry" class="smallbtn" type="button">Close</button></div><div class="panel-body"><form id="payment-form" autocomplete="off"><div class="formgrid">
+<label class="field"><span>Payment month *</span><input type="month" id="f-month" min="1900-01" max="2200-12" required></label>
+<label class="field"><span>Day (optional)</span><input type="number" id="f-day" min="1" max="31" step="1" placeholder="Leave blank if unknown"><span class="checkline" style="font-weight:normal"><input type="checkbox" id="f-provisional"> Date is provisional</span></label>
+<label class="field"><span>Paid to *</span><input id="f-payee" list="payee-options" required maxlength="120" placeholder="Name of recipient"><datalist id="payee-options"></datalist></label>
+<label class="field"><span>Payment label *</span><select id="f-method" required><option value="Cash">Cash</option><option value="Google Pay">Google Pay</option><option value="Online">Other online</option><option value="Loan">Loan-funded</option><option value="Bank transfer">Bank transfer</option><option value="Cheque">Cheque</option><option value="Other">Other</option></select></label>
+<label class="field"><span>Amount (INR) *</span><input id="f-amount" type="number" min="0.01" max="99999999999" step="0.01" required placeholder="e.g. 25000"></label>
+<label class="field"><span>Notebook page (optional)</span><input id="f-page" type="number" min="1" max="9999" step="1" placeholder="Leave blank for new digital record"></label>
+<label class="field wide"><span>Transaction / receipt reference (optional)</span><input id="f-ref" maxlength="200" placeholder="UPI reference, receipt number, or transfer details"></label>
+<label class="field wide"><span>Notes / purpose (optional)</span><textarea id="f-note" maxlength="4000" placeholder="Only enter details you actually know, e.g. advance paid, invoice settled, payment received."></textarea></label>
+</div><div class="form-actions"><button type="submit" class="primary" id="save-entry">Save payment</button><button type="button" id="cancel-entry">Cancel</button><span class="error" id="form-error" role="alert"></span></div></form></div></section>
+<section id="register" class="panel"><div class="panel-title"><h2>Payment register</h2></div><div class="tools"><button id="add" class="primary">+ Add payment</button><label><span>Search</span><input id="search" type="search" placeholder="Name, date, notes, amount..."></label><label><span>Month</span><select id="month"></select></label><label><span>Payee</span><select id="payee"></select></label><label><span>Label</span><select id="method"></select></label><label><span>Order</span><select id="sort"><option value="original">Register order</option><option value="asc">Date: oldest first</option><option value="desc">Date: newest first</option></select></label><button id="reset">Reset</button><button id="export">Export CSV</button><button id="print">Print</button></div><div class="table-wrap"><table class="ledger"><thead><tr><th>No.</th><th>Date</th><th>Paid to</th><th>Label</th><th class="num">Amount (₹)</th><th class="num">Running total (₹)</th><th>Page</th><th>Reference / notes</th><th class="actions">Actions</th></tr></thead><tbody id="ledger"></tbody><tfoot><tr><td colspan="4">Visible payments total</td><td class="num" id="filtered"></td><td colspan="4"></td></tr></tfoot></table></div><div class="summaryline" id="count" aria-live="polite"></div></section>
+<section id="notes" class="panel"><div class="panel-title journal-heading"><h2>Project notes / daily journal</h2><span class="muted" id="notes-count-total"></span></div>
+<div class="panel-body no-print"><p class="muted" style="margin-top:0">Record agreements, daily progress, payment confirmations, reminders and other project information. Each note has its own date and can be edited later.</p>
+<form id="note-form" autocomplete="off"><div class="formgrid"><label class="field"><span>Note date *</span><input type="date" id="n-date" min="1900-01-01" max="2200-12-31" required></label><label class="field"><span>Title (optional)</span><input id="n-title" maxlength="160" placeholder="e.g. Meeting or reminder"></label><label class="field"><span>Category</span><select id="n-category"><option>General</option><option>Payment confirmation</option><option>Agreement</option><option>Work progress</option><option>Reminder</option><option>Issue / follow-up</option><option>Other</option></select></label><label class="field wide"><span>Note *</span><textarea id="n-text" maxlength="20000" required placeholder="Enter the details here..."></textarea></label></div><div class="form-actions"><button id="save-notes" type="submit" class="primary">Add note</button><button id="cancel-note" type="button" hidden>Cancel edit</button><span id="note-edit-label" class="muted"></span></div><div id="note-message" class="note-message muted" role="status"></div></form></div>
+<div class="tools journal-tools no-print"><label><span>Search notes</span><input type="search" id="n-search" placeholder="Title or note text"></label><label><span>Month</span><select id="n-month"><option value="">All months</option></select></label><label><span>From date</span><input type="date" id="n-from"></label><label><span>To date</span><input type="date" id="n-to"></label><label><span>Category</span><select id="n-filter-category"><option value="">All categories</option></select></label><label><span>Order</span><select id="n-sort"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></label><button id="n-reset" type="button">Reset filters</button></div>
+<div class="table-wrap"><table class="journal-table"><thead><tr><th>Date</th><th>Category</th><th>Title / note</th><th class="actions no-print">Actions</th></tr></thead><tbody id="journal-body"></tbody></table></div><div class="summaryline" id="notes-summary" role="status"></div></section>
+<section id="backup" class="panel no-print"><div class="panel-title"><h2>Backup &amp; restore</h2></div><div class="panel-body"><p style="margin-top:0">Changes remain in memory until you click Save changes to cloud. Download an encrypted backup before switching ledgers or leaving.</p><div class="form-actions"><button id="backup-download" class="primary">Download JSON backup</button><button id="backup-encrypted">Download encrypted backup</button><button id="restore">Restore backup</button><button id="clear-register" class="danger">Clear all records</button><input type="file" id="backup-file" accept=".json,application/json" hidden></div><label class="checkline"><input type="checkbox" id="keep-local" checked> Keep records in this browser (unencrypted)</label><p class="muted">Cloud sessions and unsaved records are held in memory only. Ordinary JSON and CSV exports are readable by anyone with access to the files. Encrypted backups require a password; lost passwords cannot be recovered. Older editions and exported files are not erased here. Do not enter passwords, PINs or full bank details in notes.</p><p class="muted">Restoring replaces the current records and account notes after confirmation. CSV export is for Excel and contains only currently visible payments; JSON contains every payment and dated note, regardless of filters. A valid unsaved note is automatically saved when downloading a backup. Older undated account notes are preserved without inventing a date. Clearing all records removes payments and account notes from this register; download a backup first.</p></div></section><div class="footer">Ledger &amp; Journal | Offline editable register</div></main></div><dialog id="password-dialog" style="border:1px solid #bfc7ce;max-width:90%;width:380px;padding:20px"><h2>Encrypted backup</h2><p id="password-label"></p><input id="backup-password" type="password" autocomplete="off" maxlength="1024" style="width:100%" aria-label="Backup password"><div class="form-actions"><button type="button" id="password-ok" class="primary">Continue</button><button type="button" id="password-cancel">Cancel</button></div></dialog><script>
+
+const by=id=>document.getElementById(id), fmt=n=>Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const labels={Cash:'Cash','Google Pay':'Google Pay',Loan:'Loan-funded',Online:'Other online','Bank transfer':'Bank transfer',Cheque:'Cheque',Other:'Other'};
+const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthKey=m=>{const [name,y]=m.split(' ');return y+'-'+String(monthNames.indexOf(name)+1).padStart(2,'0')};
+const monthLabel=k=>{const [y,m]=k.split('-');return monthNames[Number(m)-1]+' '+y};
+const date=r=>(r.day?r.day+' ':'')+r.month+(r.provisional?'*':'');
+const sum=rs=>Math.round(rs.reduce((s,r)=>s+Math.round(r.amount*100),0))/100;
+const fresh=()=>({version:2,records:[],notes:[]});
+const KEY='ledger-journal-secure-v1';let state=fresh(),visible=[],editing=null,storageBlocked=false,noteEditing=null,keepLocal=true,storageSnapshot=null;
+const MAX_BYTES=10000000,MAX_ROWS=5000,MAX_ID=1000000000;
+function validPayments(s){if(!s||s.version!==1||!Array.isArray(s.records)||s.records.length>MAX_ROWS||typeof s.notes!=='string'||s.notes.length>20000)throw Error('Unrecognised backup format.');let ids=new Set();for(const r of s.records){if(!r||!Number.isSafeInteger(r.id)||r.id<1||r.id>=MAX_ID||ids.has(r.id)||typeof r.month!=='string'||!(/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (19\d\d|20\d\d|21\d\d|2200)$/).test(r.month)||!(r.day===null||(Number.isInteger(r.day)&&r.day>=1&&r.day<=days(monthKey(r.month))))||typeof r.payee!=='string'||!r.payee.trim()||r.payee.length>120||typeof r.method!=='string'||!Object.hasOwn(labels,r.method)||typeof r.amount!=='number'||!Number.isFinite(r.amount)||r.amount<=0||r.amount>99999999999||Math.abs(r.amount*100-Math.round(r.amount*100))>0.001||!(r.page===null||(Number.isInteger(r.page)&&r.page>=1&&r.page<=9999))||typeof r.note!=='string'||r.note.length>4000||typeof r.reference!=='string'||r.reference.length>200||typeof r.provisional!=='boolean')throw Error('Invalid payment record or duplicate ID.');ids.add(r.id);}if(!Number.isSafeInteger(s.records.reduce((a,r)=>a+Math.round(r.amount*100),0)))throw Error('Combined payment total is too large.');return s;}
+const noteCategories=['General','Payment confirmation','Agreement','Work progress','Reminder','Issue / follow-up','Other'];
+function validNoteDate(v){if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const [y,m,d]=v.split('-').map(Number);return y>=1900&&y<=2200&&m>=1&&m<=12&&d>=1&&d<=days(v.slice(0,7))}
+function valid(s){
+ if(!s||![1,2].includes(s.version))throw Error('Unrecognised backup format.');
+ const cleanRecords=rs=>rs.map(r=>({id:r.id,month:r.month,day:r.day,payee:r.payee,method:r.method,amount:r.amount,page:r.page,reference:r.reference,note:r.note,provisional:r.provisional}));
+ let result;
+ if(s.version===1){validPayments(s);result={version:2,records:cleanRecords(s.records),notes:s.notes.trim()?[{id:1,date:null,title:'Imported account notes',category:'General',text:s.notes}]:[]};}
+ else{validPayments({version:1,records:s.records,notes:''});if(!Array.isArray(s.notes)||s.notes.length>MAX_ROWS)throw Error('Invalid or oversized notes list.');let ids=new Set();for(const n of s.notes){if(!n||!Number.isSafeInteger(n.id)||n.id<1||n.id>=MAX_ID||ids.has(n.id)||!(n.date===null||validNoteDate(n.date))||typeof n.title!=='string'||n.title.length>160||!noteCategories.includes(n.category)||typeof n.text!=='string'||!n.text.trim()||n.text.length>20000)throw Error('Invalid journal note or duplicate note ID.');ids.add(n.id)}result={version:2,records:cleanRecords(s.records),notes:s.notes.map(n=>({id:n.id,date:n.date,title:n.title,category:n.category,text:n.text}))};}
+ if(new TextEncoder().encode(JSON.stringify(result)).length>MAX_BYTES)throw Error('Register exceeds 10 MB.');return result;
+}
+function days(k){let [y,m]=k.split('-').map(Number);return new Date(y,m,0).getDate()}
+function status(msg,ok){by('storage-status').textContent=msg;by('storage-status').classList.toggle('ok',ok)}
+keepLocal=false;by('keep-local').checked=false;status('Cloud edition: changes remain in memory until saved to cloud.',true);
+function persist(msg){status(msg+' Save changes to cloud to synchronize.',true);if(window.cloudMark)window.cloudMark()}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function row(target,cells){const tr=el('tr');for(const c of cells){if(c instanceof Node)tr.appendChild(c);else tr.appendChild(el('td',Array.isArray(c)?c[0]:c,Array.isArray(c)?c[1]:''));}target.appendChild(tr);return tr}
+function options(id,arr,all){let e=by(id),old=e.value;e.replaceChildren(new Option(all,''),...arr.map(v=>new Option(Array.isArray(v)?v[1]:v,Array.isArray(v)?v[0]:v)));if([...e.options].some(o=>o.value===old))e.value=old}
+function months(rs){if(!rs.length)return [];let keys=rs.map(r=>monthKey(r.month)).sort();let [y,m]=keys[0].split('-').map(Number),end=keys.at(-1),out=[];while(true){let k=y+'-'+String(m).padStart(2,'0');out.push(monthLabel(k));if(k===end)break;if(++m===13){m=1;y++}}return out}
+function render(){let rs=state.records,total=sum(rs),ms=months(rs),payees=[...new Set(rs.map(r=>r.payee))];by('total').textContent='₹'+fmt(total);by('payee-count').textContent=payees.length;by('loan-total').textContent='₹'+fmt(sum(rs.filter(r=>r.method==='Loan')));by('transactions').textContent=rs.length;let period=ms.length?ms[0]+(ms.length>1?' – '+ms.at(-1):''):'No payments';by('period-top').textContent='Payment Register | '+period;by('period-description').textContent='Recorded payments | '+period;
+let mb=by('month-body');mb.replaceChildren();let amts=ms.map(m=>sum(rs.filter(r=>r.month===m))),max=Math.max(1,...amts);ms.forEach((m,i)=>{let td=el('td'),track=el('div',undefined,'track'),bar=el('span');bar.style.width=(amts[i]/max*100)+'%';track.append(bar);td.append(track);row(mb,[m,[fmt(amts[i]),'num'],td])});by('month-total').textContent=fmt(total);
+let methods=by('method-body');methods.replaceChildren();Object.keys(labels).forEach(m=>{let n=sum(rs.filter(r=>r.method===m));if(n)row(methods,[labels[m],[fmt(n),'num'],[total?(100*n/total).toFixed(1)+'%':'0%','num']])});by('method-total').textContent=fmt(total);by('method-share').textContent=total?'100%':'0%';
+let pb=by('payee-body');pb.replaceChildren();payees.forEach(p=>{let list=rs.filter(r=>r.payee===p);row(pb,[p,[list.length,'num'],[fmt(sum(list)),'num']])});let rb=by('recon-body');rb.replaceChildren();let pages=[...new Set(rs.map(r=>r.page).filter(p=>p!==null))].sort((a,b)=>a-b);pages.forEach(p=>row(rb,['Notebook page '+p,[fmt(sum(rs.filter(r=>r.page===p))),'num']]));row(rb,['Digital / unassigned entries',[fmt(sum(rs.filter(r=>r.page===null))),'num']]);row(rb,['Excluding loan-funded entries',[fmt(sum(rs.filter(r=>r.method!=='Loan'))),'num']]);
+options('month',ms,'All months');options('payee',payees,'All payees');options('method',Object.entries(labels),'All labels');by('payee-options').replaceChildren(...payees.map(p=>{let o=el('option');o.value=p;return o}));filter();}
+function filter(){let q=by('search').value.trim().toLowerCase(),rs=state.records.slice(),sort=by('sort').value;const key=r=>monthKey(r.month)+'-'+String(r.day||0).padStart(2,'0');if(sort!=='original')rs.sort((a,b)=>(sort==='asc'?1:-1)*key(a).localeCompare(key(b)));let running=0,totals=new Map();rs.forEach(r=>{running+=Math.round(r.amount*100);totals.set(r.id,running/100)});visible=rs.filter(r=>(!by('month').value||r.month===by('month').value)&&(!by('payee').value||r.payee===by('payee').value)&&(!by('method').value||r.method===by('method').value)&&(!q||[date(r),r.payee,labels[r.method],r.amount,fmt(r.amount),r.note,r.reference].join(' ').toLowerCase().includes(q)));let body=by('ledger');body.replaceChildren();if(!visible.length){let td=el('td',rs.length?'No payments match the selected filters.':'No payments yet. Add a payment or restore a JSON backup.','muted');td.colSpan=9;row(body,[td]);}visible.forEach(r=>{let act=el('td',undefined,'actions'),edit=el('button','Edit','smallbtn'),del=el('button','Delete','smallbtn danger');edit.onclick=()=>openEntry(r);del.onclick=()=>{if(confirm('Delete payment #'+r.id+' ('+r.payee+', ₹'+fmt(r.amount)+')? This cannot be undone without a backup.')){state.records=state.records.filter(x=>x.id!==r.id);if(editing===r.id)closeEntry();persist('Payment deleted.');render()}};act.append(edit,' ',del);row(body,[String(r.id).padStart(2,'0'),date(r),r.payee,labels[r.method],[fmt(r.amount),'num'],[fmt(totals.get(r.id)),'num'],[r.page??'—','center'],[[r.reference,r.note].filter(Boolean).join('\n'),'muted note-cell'],act])});by('filtered').textContent=fmt(sum(visible));by('count').textContent='Showing '+visible.length+' of '+rs.length+' payments. Running totals include all payments in the selected order, even when filtered.';}
+function closeEntry(){by('entry').hidden=true;editing=null;by('form-error').textContent=''}
+function openEntry(r){editing=r?r.id:null;by('entry-title').textContent=r?'Edit payment #'+r.id:'Add payment';by('save-entry').textContent=r?'Save changes':'Save payment';let now=new Date();by('f-month').value=r?monthKey(r.month):now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');by('f-day').value=r?r.day??'':now.getDate();by('f-provisional').checked=r?!!r.provisional:false;by('f-payee').value=r?r.payee:'';by('f-method').value=r?r.method:'Cash';by('f-amount').value=r?r.amount:'';by('f-page').value=r?r.page??'':'';by('f-ref').value=r?r.reference:'';by('f-note').value=r?r.note:'';by('entry').hidden=false;by('form-error').textContent='';by('entry').scrollIntoView({block:'start'});by(r?'f-amount':'f-payee').focus({preventScroll:true})}
+by('payment-form').onsubmit=e=>{e.preventDefault();let k=by('f-month').value,day=by('f-day').value===''?null:Number(by('f-day').value),id=editing??(Math.max(0,...state.records.map(r=>r.id))+1);let r={id,month:monthLabel(k),day,payee:by('f-payee').value.trim(),method:by('f-method').value,amount:Number(by('f-amount').value),page:by('f-page').value===''?null:Number(by('f-page').value),reference:by('f-ref').value.trim(),note:by('f-note').value.trim(),provisional:by('f-provisional').checked};if(day!==null&&day>days(k)){by('form-error').textContent='That day does not exist in the selected month.';return}let next={...state,records:editing===null?[...state.records,r]:state.records.map(x=>x.id===editing?r:x)};try{valid(next)}catch(err){by('form-error').textContent=err.message;return}let message=editing===null?'Payment added.':'Payment updated.';state=next;closeEntry();persist(message);['search','month','payee','method'].forEach(x=>by(x).value='');render();by('register').scrollIntoView({block:'start'});};
+['add','add-top'].forEach(id=>by(id).onclick=()=>openEntry());['close-entry','cancel-entry'].forEach(id=>by(id).onclick=closeEntry);['search','month','payee','method','sort'].forEach(id=>by(id).addEventListener(id==='search'?'input':'change',filter));by('reset').onclick=()=>{['search','month','payee','method'].forEach(id=>by(id).value='');by('sort').value='original';filter()};['print','print-top'].forEach(id=>by(id).onclick=()=>window.print());
+function download(content,type,name){let url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+by('export').onclick=()=>{let quote=x=>{let v=String(x??'');if(/^[\s\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]*[=+@\-＝＋－＠]|^[\t\r\n]/u.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};let lines=[['Entry','Date','Paid to','Label','Amount (INR)','Notebook page','Reference','Notes','Provisional date'],...visible.map(r=>[r.id,date(r),r.payee,labels[r.method],r.amount,r.page,r.reference,r.note,r.provisional?'Yes':'No'])].map(r=>r.map(quote).join(','));download('\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8','ledger_payments.csv')};
+function localDate(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function noteFormValues(){return {date:by('n-date').value,title:by('n-title').value.trim(),category:by('n-category').value,text:by('n-text').value.trim()}}
+function noteDirty(){let v=noteFormValues();if(noteEditing!==null){let n=state.notes.find(n=>n.id===noteEditing);return !n||v.date!==(n.date||'')||v.title!==n.title||v.category!==n.category||v.text!==n.text}return !!(v.title||v.text)}
+function resetNoteForm(){noteEditing=null;by('n-date').value=localDate();by('n-title').value='';by('n-category').value='General';by('n-text').value='';by('save-notes').textContent='Add note';by('cancel-note').hidden=true;by('note-edit-label').textContent='';by('note-message').textContent=''}
+function noteMessage(text,error=false){let e=by('note-message');e.textContent=text;e.className='note-message '+(error?'error':'muted')}
+function resetNoteFilters(){['n-search','n-month','n-from','n-to','n-filter-category'].forEach(id=>by(id).value='');by('n-sort').value='desc'}
+function editNote(n){if(noteDirty()&&!confirm('Discard the unsaved note changes?'))return;noteEditing=n.id;by('n-date').value=n.date||'';by('n-title').value=n.title;by('n-category').value=n.category;by('n-text').value=n.text;by('save-notes').textContent='Save changes';by('cancel-note').hidden=false;by('note-edit-label').textContent=n.date?'Editing saved note':'Imported note: choose a date to file it in the journal';noteMessage('');by('note-form').scrollIntoView({block:'start'});by('n-text').focus({preventScroll:true})}
+function renderNotes(){let ns=state.notes,ms=[...new Set(ns.filter(n=>n.date).map(n=>n.date.slice(0,7)))].sort().reverse();options('n-month',ms.map(m=>[m,monthLabel(m)]),'All months');options('n-filter-category',noteCategories,'All categories');by('notes-count-total').textContent=ns.length+' saved '+(ns.length===1?'note':'notes');let q=by('n-search').value.trim().toLowerCase(),m=by('n-month').value,from=by('n-from').value,to=by('n-to').value,cat=by('n-filter-category').value,asc=by('n-sort').value==='asc';let filtered=ns.filter(n=>(!m||(n.date&&n.date.startsWith(m)))&&(!from||(n.date&&n.date>=from))&&(!to||(n.date&&n.date<=to))&&(!cat||n.category===cat)&&(!q||[n.date,n.title,n.category,n.text].join(' ').toLowerCase().includes(q)));filtered.sort((a,b)=>{if(!a.date&&!b.date)return b.id-a.id;if(!a.date)return 1;if(!b.date)return -1;return (asc?1:-1)*(a.date.localeCompare(b.date)||a.id-b.id)});let body=by('journal-body');body.replaceChildren();if(!filtered.length){let td=el('td',ns.length?'No notes match the selected filters.':'No notes yet. Add your first dated note above.','muted');td.colSpan=4;row(body,[td])}for(let n of filtered){let content=el('td',undefined,'journal-text');if(n.title)content.append(el('div',n.title,'journal-title'));content.append(el('div',n.text));let act=el('td',undefined,'actions no-print'),edit=el('button','Edit','smallbtn'),del=el('button','Delete','smallbtn danger');edit.onclick=()=>editNote(n);del.onclick=()=>{if(!confirm('Delete this note? This cannot be undone without a backup.'))return;state.notes=state.notes.filter(x=>x.id!==n.id);if(noteEditing===n.id)resetNoteForm();persist('Note deleted.');renderNotes()};act.append(edit,' ',del);row(body,[[n.date?Number(n.date.slice(8))+' '+monthLabel(n.date.slice(0,7)):'Undated (imported)','journal-date'],n.category,content,act])}by('notes-summary').textContent=from&&to&&from>to?'Invalid date range: From date is later than To date.':'Showing '+filtered.length+' of '+ns.length+' notes. '+(asc?'Oldest':'Newest')+' first. Undated imported notes appear last.'}
+function saveNote(){let v=noteFormValues();if(!validNoteDate(v.date)||!v.text){noteMessage('Enter a valid note date and note text.',true);return false}let n={id:noteEditing??(Math.max(0,...state.notes.map(n=>n.id))+1),...v};let next={...state,notes:noteEditing===null?[...state.notes,n]:state.notes.map(x=>x.id===noteEditing?n:x)};try{valid(next)}catch(err){noteMessage(err.message,true);return false}let msg=noteEditing===null?'Note added.':'Note updated.';state=next;resetNoteForm();resetNoteFilters();renderNotes();persist(msg);noteMessage(msg);return true}
+by('note-form').onsubmit=e=>{e.preventDefault();saveNote()};by('cancel-note').onclick=()=>{if(!noteDirty()||confirm('Discard the unsaved changes to this note?'))resetNoteForm()};['n-search','n-month','n-from','n-to','n-filter-category','n-sort'].forEach(id=>by(id).addEventListener(id==='n-search'?'input':'change',renderNotes));by('n-reset').onclick=()=>{resetNoteFilters();renderNotes()};
+function notes(){resetNoteForm();resetNoteFilters();renderNotes()}
+function backupReady(){if(noteDirty()&&!saveNote()){alert('Please complete or cancel the unsaved note before downloading a backup.');by('notes').scrollIntoView({block:'start'});return false}return !(!by('entry').hidden&&!confirm('An unsaved payment form is open. Download the backup of saved payments and notes only?'))}
+function backup(){if(!backupReady())return;download(JSON.stringify(state),'application/json','ledger_journal_backup_'+localDate()+'.json')}
+const bytesTo64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const from64=s=>{if(typeof s!=='string'||s.length>14000000||! /^[A-Za-z0-9+/]*={0,2}$/.test(s))throw Error('Invalid encrypted backup.');return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const ITERATIONS=600000;
+async function derive(password,salt){if(!globalThis.crypto?.subtle)throw Error('Encryption unavailable in this browser context. Try a current browser.');let base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:ITERATIONS},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptBackup(snapshot,password){let salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await derive(password,salt),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(snapshot)));return {format:'ledger-journal-encrypted-v1',salt:bytesTo64(salt),iv:bytesTo64(iv),data:bytesTo64(new Uint8Array(cipher))}}
+async function decryptBackup(obj,password){let salt=from64(obj.salt),iv=from64(obj.iv),data=from64(obj.data);if(salt.length!==16||iv.length!==12||data.length<16||data.length>MAX_BYTES+16)throw Error('Invalid encrypted backup.');let key=await derive(password,salt),plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data)}catch(e){throw Error('Incorrect password or damaged backup.')}return valid(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain)))}
+by('password-ok').onclick=()=>by('password-dialog').close('ok');by('password-cancel').onclick=()=>by('password-dialog').close('cancel');by('backup-password').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();by('password-dialog').close('ok')}};
+function askPassword(message){let d=by('password-dialog');by('password-label').textContent=message;by('backup-password').value='';return new Promise(resolve=>{d.addEventListener('close',()=>{let p=d.returnValue==='ok'?by('backup-password').value:null;by('backup-password').value='';resolve(p)},{once:true});d.returnValue='cancel';d.showModal()})}
+by('backup-encrypted').onclick=async()=>{if(!backupReady())return;let btn=by('backup-encrypted');btn.disabled=true;try{let snapshot=valid(state),p=await askPassword('Choose a strong backup password (at least 12 characters).');if(p===null)return;if(p.length<12)throw Error('Use at least 12 characters.');let confirmPassword=await askPassword('Re-enter the same password.');if(confirmPassword===null)return;if(p!==confirmPassword)throw Error('Passwords do not match.');let encrypted=await encryptBackup(snapshot,p);download(JSON.stringify(encrypted),'application/json','ledger_journal_encrypted_'+localDate()+'.json')}catch(e){alert('Could not encrypt backup: '+e.message)}finally{btn.disabled=false}};
+['backup-download','backup-top'].forEach(id=>by(id).onclick=backup);by('restore').onclick=()=>by('backup-file').click();by('backup-file').onchange=async e=>{let file=e.target.files[0];if(!file)return;by('restore').disabled=true;try{if(file.size>14000000)throw Error('Backup exceeds 14 MB.');let obj=JSON.parse(await file.text()),imported;if(obj?.format==='ledger-journal-encrypted-v1'){let p=await askPassword('Enter the password for this encrypted backup.');if(p===null)return;imported=await decryptBackup(obj,p)}else{if(file.size>MAX_BYTES)throw Error('Plain backup exceeds 10 MB.');imported=valid(obj)}if(confirm('Replace the current '+state.records.length+' payments and '+state.notes.length+' notes with '+imported.records.length+' payments and '+imported.notes.length+' notes from this backup? Unsaved changes will be discarded.')){state=imported;storageBlocked=false;closeEntry();notes();persist('Backup restored.');render()}}catch(err){alert('Could not restore backup: '+err.message)}finally{e.target.value='';by('restore').disabled=false}};
+by('clear-register').onclick=()=>{if(!confirm('Clear the current in-memory ledger? Save to cloud to commit the change.'))return;state=fresh();closeEntry();notes();persist('Register cleared.');render()};
+document.querySelectorAll('aside a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('aside a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));notes();render();
+</script><script>
+(function reportModule(){
+'use strict';
+const W=1120,H=1584,M=64,BOTTOM=H-84, LINE=30, MAX_PAGES=300, MAX_EXPORT=180000000;
+const encoder=new TextEncoder();
+const money=n=>'INR '+Number(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const bytes=s=>encoder.encode(s);
+function canvas(w=W,h=H){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function makePlan(snapshot){
+ const probe=canvas(1,1).getContext('2d');
+ const pages=[[]];let y=160;
+ function newPage(){if(pages.length>=MAX_PAGES)throw Error('Report exceeds 300 pages. Use the complete JSON backup for very large registers. No partial report was downloaded.');pages.push([]);y=160}
+ function wrap(text,font,max){
+  probe.font=font;let out=[];
+  for(const paragraph of String(text??'').replace(/\r\n?/g,'\n').split('\n')){
+   let line='';
+   for(const char of paragraph){const next=line+char;if(line&&probe.measureText(next).width>max){out.push(line);line=char}else line=next}
+   out.push(line);
+  }
+  return out;
+ }
+ function add(text,kind='body',indent=0){
+  const font=kind==='section'?'bold 27px Arial, sans-serif':kind==='head'?'bold 23px Arial, sans-serif':'22px Arial, sans-serif';
+  const ls=wrap(text,font,W-2*M-indent);
+  if(kind==='section'&&y+LINE*3>BOTTOM)newPage();
+  for(const line of ls){if(y+LINE>BOTTOM)newPage();pages.at(-1).push({line,kind,font,x:M+indent,y});y+=kind==='section'?38:LINE}
+ }
+ function gap(){if(y+14<=BOTTOM)y+=14}
+ const rs=snapshot.records,ns=snapshot.notes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id);
+ add('Account summary','section');
+ add('Total recorded payments: '+money(sum(rs)),'head');
+ add('Payments: '+rs.length+'   |   Payees: '+new Set(rs.map(r=>r.payee)).size+'   |   Journal notes: '+ns.length);
+ add('Loan-funded payments: '+money(sum(rs.filter(r=>r.method==='Loan'))));
+ add('All saved records; active filters are not applied.');
+ gap();
+ if(rs.length){
+  add('Payment classification','section');
+  for(const [k,v] of Object.entries(labels)){const subset=rs.filter(r=>r.method===k);if(subset.length)add(v+': '+money(sum(subset))+' ('+subset.length+' payments)')}
+  gap();
+  add('Monthly statement','section');
+  for(const m of [...new Set(rs.map(r=>r.month))].sort((a,b)=>monthKey(a).localeCompare(monthKey(b))))add(m+': '+money(sum(rs.filter(r=>r.month===m))));
+  gap();
+  add('Payee accounts','section');
+  for(const p of [...new Set(rs.map(r=>r.payee))]){const subset=rs.filter(r=>r.payee===p);add(p+': '+money(sum(subset))+' ('+subset.length+' payments)')}
+  gap();
+ }
+ add('Complete payment register','section');
+ if(!rs.length)add('No saved payments.');
+ let running=0;
+ for(const r of rs){
+  running+=Math.round(r.amount*100);
+  add('#'+r.id+'  |  '+date(r)+'  |  '+money(r.amount),'head');
+  add('Paid to: '+r.payee, 'body',12);
+  add('Payment label: '+labels[r.method]+'  |  Running total: '+money(running/100),'body',12);
+  if(r.page!==null)add('Notebook page: '+r.page,'body',12);
+  if(r.provisional)add('Date is provisional.','body',12);
+  if(r.reference)add('Reference: '+r.reference,'body',12);
+  if(r.note)add('Notes: '+r.note,'body',12);
+  gap();
+ }
+ add('Complete dated journal','section');
+ if(!ns.length)add('No saved journal notes.');
+ for(const n of ns){
+  add((n.date||'Undated (imported)')+'  |  '+n.category,'head');
+  if(n.title)add(n.title,'head',12);
+  add(n.text,'body',12);
+  gap();
+ }
+ return pages;
+}
+function paint(lines,i,n,stamp){
+ const c=canvas(),ctx=c.getContext('2d');if(!ctx)throw Error('Canvas unavailable.');
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#304d65';ctx.fillRect(0,0,W,106);
+ ctx.fillStyle='#fff';ctx.font='bold 35px Arial, sans-serif';ctx.fillText('Ledger & Journal',M,48);
+ ctx.font='21px Arial, sans-serif';ctx.fillText('Complete account statement  |  '+stamp,M,80);
+ ctx.textBaseline='top';
+ for(const l of lines){
+  if(l.kind==='section'){ctx.fillStyle='#e8edf1';ctx.fillRect(M-8,l.y-4,W-2*M+16,34)}
+  ctx.font=l.font;ctx.fillStyle=l.kind==='section'?'#304d65':'#222';ctx.fillText(l.line,l.x,l.y);
+ }
+ ctx.fillStyle='#aab7c0';ctx.fillRect(M,H-64,W-2*M,1);ctx.fillStyle='#555';ctx.font='19px Arial, sans-serif';ctx.fillText('Private financial report  |  Page '+(i+1)+' of '+n,M,H-50);
+ return c;
+}
+async function encoded(c,type,quality){return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Image encoding failed.')),type,quality))}
+function saveBlob(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+async function renderPDF(pages,stamp){
+ const chunks=[],offsets=[0];let pos=0;
+ function push(s){let a=typeof s==='string'?bytes(s):s;chunks.push(a);pos+=a.byteLength;if(pos>MAX_EXPORT)throw Error('Report exceeds export size limit. No partial report was downloaded.')}
+ function obj(id,data){offsets[id]=pos;push(id+' 0 obj\n');push(data);push('\nendobj\n')}
+ push('%PDF-1.4\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ for(let i=0;i<pages.length;i++){
+  const c=paint(pages[i],i,pages.length,stamp);const jpg=new Uint8Array(await (await encoded(c,'image/jpeg',0.94)).arrayBuffer());c.width=c.height=1;
+  const p=3+i*3,im=p+1,stream=p+2;
+  obj(p,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+stream+' 0 R >>');
+  offsets[im]=pos;push(im+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');push(jpg);push('\nendstream\nendobj\n');
+  const commands='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+  obj(stream,'<< /Length '+bytes(commands).length+' >>\nstream\n'+commands+'endstream');
+ }
+ const xref=pos;push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(chunks,{type:'application/pdf'});
+}
+const crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function crc32(a){let c=0xffffffff;for(const b of a)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+function header(n){const a=new Uint8Array(n),v=new DataView(a.buffer);return {a,u16:(o,x)=>v.setUint16(o,x,true),u32:(o,x)=>v.setUint32(o,x,true)}}
+async function pngZip(pages,stamp){
+ let locals=[],central=[],offset=0,cdSize=0;
+ for(let i=0;i<pages.length;i++){
+  const name=bytes('ledger_journal_page_'+String(i+1).padStart(3,'0')+'.png');
+  const c=paint(pages[i],i,pages.length,stamp),data=new Uint8Array(await(await encoded(c,'image/png')).arrayBuffer());c.width=c.height=1;
+  const crc=crc32(data),l=header(30),d=header(46);
+  l.u32(0,0x04034b50);l.u16(4,20);l.u16(12,33);l.u32(14,crc);l.u32(18,data.length);l.u32(22,data.length);l.u16(26,name.length);
+  d.u32(0,0x02014b50);d.u16(4,20);d.u16(6,20);d.u16(14,33);d.u32(16,crc);d.u32(20,data.length);d.u32(24,data.length);d.u16(28,name.length);d.u32(42,offset);
+  locals.push(l.a,name,data);central.push(d.a,name);offset+=30+name.length+data.length;cdSize+=46+name.length;
+  if(offset+cdSize>MAX_EXPORT)throw Error('Image archive exceeds export size limit. No partial report was downloaded.');
+ }
+ const e=header(22);e.u32(0,0x06054b50);e.u16(8,pages.length);e.u16(10,pages.length);e.u32(12,cdSize);e.u32(16,offset);
+ return new Blob([...locals,...central,e.a],{type:'application/zip'});
+}
+async function exportReport(type){
+ if(!confirm('This report contains all saved payments, references and journal notes, including records hidden by filters. It is not password-protected. Export only if you intend to share this information.'+((noteDirty()||!by('entry').hidden)?'\n\nUnsaved form changes will not be included.':'') ))return;
+ const buttons=[by('report-pdf'),by('report-png')];buttons.forEach(b=>b.disabled=true);
+ const msg=by('report-status');msg.textContent='Preparing complete report...';
+ try{
+  const snapshot=valid(state),stamp=localDate(),pages=makePlan(snapshot),name='ledger_journal_report_'+stamp;
+  if(type==='pdf')saveBlob(await renderPDF(pages,stamp),name+'.pdf');
+  else if(pages.length<=8){
+   const big=canvas(W,H*pages.length),ctx=big.getContext('2d');if(!ctx)throw Error('Canvas unavailable.');
+   for(let i=0;i<pages.length;i++){const c=paint(pages[i],i,pages.length,stamp);ctx.drawImage(c,0,H*i);c.width=c.height=1}
+   const blob=await encoded(big,'image/png');big.width=big.height=1;saveBlob(blob,name+'.png');
+  }else saveBlob(await pngZip(pages,stamp),name+'_png_pages.zip');
+  msg.textContent='Report download requested. '+pages.length+' page(s); all saved records included.';
+ }catch(e){msg.textContent='Report export failed: '+e.message;alert(msg.textContent)}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+by('report-pdf').addEventListener('click',()=>exportReport('pdf'));
+by('report-png').addEventListener('click',()=>exportReport('png'));
+})();
+</script><script>
+(function cloudApp(API_URL,KEY){
+'use strict';
+let token=null, refresh=null, expiry=0, user=null, ledgers=[], active=null, rev=0, access=null, dirty=false, busy=false, change=0;
+const $=by, uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const shell=document.querySelector('.shell');
+const label=t=>document.createTextNode(t);
+const status=t=>{$('cloud-status').textContent=t};
+const opt=(value,text)=>new Option(text,value);
+const txt=(tag,t)=>{let e=document.createElement(tag);e.textContent=t;return e};
+const button=(t,fn)=>{let e=txt('button',t);e.type='button';e.className='smallbtn';e.onclick=()=>run(fn);return e};
+const line=(target,t,buttons=[])=>{let e=txt('div',t);e.style.padding='8px 0';e.style.overflowWrap='anywhere';for(let b of buttons)e.append(label(' '),b);target.append(e)};
+function cleanForms(){
+ closeEntry();$('payment-form').reset();resetNoteForm();$('cloud-message').value='';$('cloud-file').value='';$('cloud-link').value='';$('cloud-link-wrap').hidden=true;
+}
+function clearLedger(){
+ active=null;rev=0;access=null;dirty=false;change=0;state=fresh();visible=[];cleanForms();resetNoteFilters();for(const k of ['search','month','payee','method'])$(k).value='';$('sort').value='original';render();renderNotes();shell.hidden=true;$('cloud-selected').hidden=true;$('cloud-close').hidden=true;$('cloud-owner').hidden=true;
+ for(const k of ['cloud-requests','cloud-members','cloud-audit','cloud-messages','cloud-peer'])$(k).replaceChildren();
+}
+function clearSession(){
+ token=refresh=user=null;expiry=0;ledgers=[];clearLedger();$('cloud-ledger-list').replaceChildren();$('cloud-user').textContent='';$('cloud-uid').textContent='';$('cloud-password').value='';$('cloud-email').value='';$('cloud-name').value='';$('cloud-request-id').value='';$('cloud-account').hidden=true;$('cloud-login').hidden=false;
+}
+function mark(){
+ if(!active||access==='viewer')return;
+ dirty=true;change++;$('cloud-dirty').textContent='Unsaved changes — click Save changes to cloud.';$('cloud-save').disabled=false;
+}
+window.cloudMark=mark;
+function canLeave(){return !(dirty||noteDirty()||!$('entry').hidden)||confirm('Discard unsaved changes in the current ledger?')}
+async function raw(path,{method='GET',body,auth=true,headers={},binary=false}={}){
+ const h={apikey:KEY,...headers};
+ if(auth){if(!token)throw Error('Sign in first.');h.Authorization='Bearer '+token}
+ if(body!==undefined&&!binary)h['Content-Type']='application/json';
+ const res=await fetch(API_URL+path,{method,headers:h,body:body===undefined?undefined:binary?body:JSON.stringify(body),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'});
+ if(!res.ok){if(auth&&res.status===401)status('Session expired or invalid. Sign in again.');throw Error('Request failed ('+res.status+'). Check permission, input, connection or account verification.')}
+ return res;
+}
+async function authPost(path,body){return (await raw('/auth/v1/'+path,{method:'POST',body,auth:false})).json()}
+function setSession(v){
+ if(!v.access_token||!v.user?.id||!v.refresh_token)throw Error('Account verification is required.');
+ token=v.access_token;refresh=v.refresh_token;user=v.user;expiry=Date.now()+Math.max(0,Number(v.expires_in||3600)-90)*1000;
+}
+async function ensure(){
+ if(!user||!token)throw Error('Sign in first.');
+ if(Date.now()>=expiry){
+  try{setSession(await authPost('token?grant_type=refresh_token',{refresh_token:refresh}))}
+  catch(e){throw Error('Session expired. Save a local encrypted backup of unsaved changes before signing out.')}
+ }
+}
+async function api(table,qs={},options={}){
+ await ensure();
+ let q=new URLSearchParams(qs).toString();
+ let res=await raw('/rest/v1/'+table+(q?'?'+q:''),{...options,headers:{Prefer:'return=representation',...(options.headers||{})}});
+ if(res.status===204)return [];return res.json();
+}
+async function run(fn){
+ if(busy)return;busy=true;
+ try{await fn()}catch(e){status(e.message||'Operation failed.');}
+ finally{busy=false}
+}
+async function listLedgers(){
+ let a=await api('ledgers',{select:'id,name,owner_id,created_at',order:'created_at.desc'});
+ let memberships=await api('ledger_members',{select:'ledger_id,access_level',user_id:'eq.'+user.id});
+ ledgers=a.map(l=>({...l,role:l.owner_id===user.id?'owner':memberships.find(m=>m.ledger_id===l.id)?.access_level||'viewer'}));
+ let select=$('cloud-ledger-list'),previous=active?.id||select.value;select.replaceChildren(opt('','Select a ledger'),...ledgers.map(l=>opt(l.id,l.name+' ('+l.role+')')));
+ if(ledgers.some(l=>l.id===previous))select.value=previous;
+ if(active&&!ledgers.some(l=>l.id===active.id)){clearLedger();status('Your access to this ledger has been revoked.')}
+}
+async function signin(){
+ let email=$('cloud-email').value.trim(),password=$('cloud-password').value;
+ try{setSession(await authPost('token?grant_type=password',{email,password}))}finally{$('cloud-password').value=''}
+ $('cloud-login').hidden=true;$('cloud-account').hidden=false;$('cloud-user').textContent=user.email||'Signed in';$('cloud-uid').textContent=user.id;await listLedgers();
+ let pending=new URLSearchParams(location.search).get('ledger');if(pending&&uuid.test(pending))$('cloud-request-id').value=pending;
+ status('Signed in. Create or open a ledger.');
+}
+async function register(){
+ let email=$('cloud-email').value.trim(),password=$('cloud-password').value;
+ if(!email||password.length<12)throw Error('Enter an email and a password of at least 12 characters.');
+ try{await authPost('signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email,password});status('Registration requested. Check your email for confirmation, then sign in.')}finally{$('cloud-password').value=''}
+}
+async function recover(){
+ let email=$('cloud-email').value.trim();if(!email)throw Error('Enter your email first.');
+ await authPost('recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email});status('Recovery email requested. Email delivery and redirect configuration may be required. Contact the site administrator if the link fails.');
+}
+async function signout(){
+ if(!canLeave())return;
+ try{if(token)await raw('/auth/v1/logout?scope=local',{method:'POST'})}catch(e){/* local session is still cleared */}
+ clearSession();status('Signed out. Local cloud data cleared from the page.');
+}
+async function openLedger(id,force=false){
+ if(!force&&!canLeave())return;
+ await listLedgers();let l=ledgers.find(x=>x.id===id);if(!l)throw Error('Ledger not accessible. Request permission first.');
+ let a=await api('ledger_contents',{select:'content,revision',ledger_id:'eq.'+id});
+ if(a.length!==1)throw Error('Ledger content is unavailable.');
+ const data=valid(a[0].content);clearLedger();active=l;rev=a[0].revision;access=l.role;state=data;dirty=false;
+ $('cloud-ledger-list').value=id;$('cloud-selected').hidden=false;$('cloud-close').hidden=false;$('cloud-owner').hidden=access!=='owner';$('cloud-rename').hidden=access!=='owner';$('cloud-ask-edit').hidden=access!=='viewer';$('cloud-save').hidden=access==='viewer';$('cloud-save').disabled=true;
+ $('cloud-selected-title').textContent=l.name+' — '+access;$('cloud-dirty').textContent='Cloud revision '+rev+'; all saved changes loaded.';
+ shell.hidden=false;shell.classList.toggle('cloud-viewer',access==='viewer');render();renderNotes();status('Opened '+l.name);await refreshCollaboration();
+}
+async function save(){
+ if(!active||access==='viewer')throw Error('Read-only access.');
+ if(noteDirty()||!$('entry').hidden)throw Error('Finish or cancel the open payment/note form before saving.');
+ let snap=valid(state),startChange=change,oldRev=rev;
+ let out=await api('ledger_contents',{ledger_id:'eq.'+active.id,revision:'eq.'+oldRev},{method:'PATCH',body:{content:snap,revision:oldRev+1}});
+ if(out.length!==1)throw Error('Save rejected: permission changed or a newer revision exists. Export your local changes before reloading.');
+ rev=out[0].revision;dirty=change!==startChange;$('cloud-save').disabled=!dirty;$('cloud-dirty').textContent=dirty?'More changes remain unsaved. Save again.':'Saved to cloud — revision '+rev;status('Cloud save successful.');
+}
+async function create(){
+ let name=$('cloud-name').value.trim();if(!name)throw Error('Enter a ledger name.');
+ if(!canLeave())return;
+ let a=await api('ledgers',{}, {method:'POST',body:{name}});
+ if(!a[0]?.id)throw Error('Could not create ledger.');
+ $('cloud-name').value='';await openLedger(a[0].id,true);
+}
+function requestId(value){
+ let v=value.trim();if(uuid.test(v))return v;
+ try{let parsed=new URL(v),id=parsed.searchParams.get('ledger');if(uuid.test(id||''))return id}catch(e){}
+ throw Error('Enter a valid ledger ID or request link.');
+}
+async function requestAccess(id,role){
+ try{await api('ledger_access_requests',{}, {method:'POST',body:{ledger_id:id,requested_level:role}});status('Access request submitted. The owner must approve it.')}
+ catch(e){throw Error('Request failed. The ledger may not exist, you may be its owner, or a request already exists.')}
+}
+async function refreshCollaboration(){
+ if(!active)return;
+ let members=await api('ledger_members',{select:'user_id,access_level',ledger_id:'eq.'+active.id});
+ let peers=access==='owner'?members.map(m=>m.user_id):[active.owner_id];
+ $('cloud-peer').replaceChildren(opt('','Choose recipient'),...peers.filter(id=>id!==user.id).map(id=>opt(id,id===active.owner_id?'Ledger owner':id)));
+ if(access==='owner'){
+  let req=await api('ledger_access_requests',{select:'requester_id,requested_level,created_at',ledger_id:'eq.'+active.id,order:'created_at.desc'});
+  $('cloud-requests').replaceChildren(txt('h2','Pending requests'));
+  if(!req.length)line($('cloud-requests'),'None');
+  for(let r of req)line($('cloud-requests'),r.requester_id+' requests '+r.requested_level,[button('Approve',async()=>{if(!confirm('Approve '+r.requested_level+' access for this account?'))return;let old=members.find(m=>m.user_id===r.requester_id);if(old)await api('ledger_members',{ledger_id:'eq.'+active.id,user_id:'eq.'+r.requester_id},{method:'PATCH',body:{access_level:r.requested_level}});else await api('ledger_members',{}, {method:'POST',body:{ledger_id:active.id,user_id:r.requester_id,access_level:r.requested_level}});await api('ledger_access_requests',{ledger_id:'eq.'+active.id,requester_id:'eq.'+r.requester_id},{method:'DELETE'});await refreshCollaboration()}),button('Reject',async()=>{await api('ledger_access_requests',{ledger_id:'eq.'+active.id,requester_id:'eq.'+r.requester_id},{method:'DELETE'});await refreshCollaboration()})]);
+  $('cloud-members').replaceChildren(txt('h2','Authorized members'));
+  if(!members.length)line($('cloud-members'),'None');
+  for(let m of members)line($('cloud-members'),m.user_id+' — '+m.access_level,[button(m.access_level==='viewer'?'Grant edit':'Make viewer',async()=>{await api('ledger_members',{ledger_id:'eq.'+active.id,user_id:'eq.'+m.user_id},{method:'PATCH',body:{access_level:m.access_level==='viewer'?'editor':'viewer'}});await refreshCollaboration()}),button('Revoke',async()=>{if(!confirm('Revoke ledger access? Previously downloaded copies cannot be erased.'))return;await api('ledger_members',{ledger_id:'eq.'+active.id,user_id:'eq.'+m.user_id},{method:'DELETE'});await refreshCollaboration()})]);
+  let audit=await api('ledger_audit',{select:'event_type,actor_id,created_at',ledger_id:'eq.'+active.id,order:'created_at.desc',limit:'100'});
+  $('cloud-audit').replaceChildren();for(let a of audit)line($('cloud-audit'),new Date(a.created_at).toLocaleString()+' | '+a.event_type+' | '+(a.actor_id||'system'));
+ }
+ await inbox();
+}
+async function inbox(){
+ if(!active)return;
+ let messages=await api('ledger_messages',{select:'id,sender_id,recipient_id,body,attachment_name,created_at',ledger_id:'eq.'+active.id,order:'created_at.desc',limit:'100'});
+ $('cloud-messages').replaceChildren();
+ if(!messages.length)line($('cloud-messages'),'No messages yet.');
+ for(let m of messages.reverse()){
+  let card=txt('div','');card.style.cssText='padding:9px;border-bottom:1px solid #dce1e5;white-space:pre-wrap;overflow-wrap:anywhere';
+  card.append(txt('strong',(m.sender_id===user.id?'You → '+m.recipient_id:'From '+m.sender_id)+' | '+new Date(m.created_at).toLocaleString()),txt('div',m.body));
+  if(m.attachment_name)card.append(button('Download '+m.attachment_name,async()=>{await ensure();let r=await raw('/storage/v1/object/authenticated/ledger-attachments/'+encodeURIComponent(m.id));let b=await r.blob();let name=m.attachment_name.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_');let a=document.createElement('a'),url=URLObject.createObjectURL(b);a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URLObject.revokeObjectURL(url),30000)}));
+  $('cloud-messages').append(card);
+ }
+ if(messages.length===100)line($('cloud-messages'),'Latest 100 messages shown.');
+}
+const URLObject=window.URL;
+async function send(){
+ if(!active)throw Error('Open a ledger first.');
+ const recipient=$('cloud-peer').value,body=$('cloud-message').value.trim(),file=$('cloud-file').files[0];
+ if(!uuid.test(recipient)||(!body&&!file))throw Error('Choose a recipient and enter a message or attachment.');
+ if(file&&(!['application/pdf','image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10485760||file.name.length>180))throw Error('Unsupported attachment type, name or size.');
+ let m=await api('ledger_messages',{}, {method:'POST',body:{ledger_id:active.id,recipient_id:recipient,body:body||'Attachment',attachment_name:file?file.name:null}});
+ $('cloud-message').value='';$('cloud-file').value='';
+ if(file){try{await ensure();await raw('/storage/v1/object/ledger-attachments/'+encodeURIComponent(m[0].id),{method:'POST',body:file,binary:true,headers:{'Content-Type':file.type,'x-upsert':'false'}})}catch(e){await inbox();throw Error('Message sent, but attachment upload failed. Resend the file in a new message.')}}
+ await inbox();status('Message sent.');
+}
+$('cloud-login').onsubmit=e=>{e.preventDefault();run(signin)};
+$('cloud-register').onclick=()=>run(register);$('cloud-recover').onclick=()=>run(recover);$('cloud-logout').onclick=()=>run(signout);
+$('cloud-refresh').onclick=()=>run(async()=>{await listLedgers();if(active)await refreshCollaboration();status('Ledger list refreshed.')});
+$('cloud-close').onclick=()=>run(async()=>{if(canLeave())clearLedger()});
+$('cloud-open').onclick=()=>run(()=>openLedger($('cloud-ledger-list').value));
+$('cloud-create').onclick=()=>run(create);$('cloud-save').onclick=()=>run(save);
+$('cloud-reload').onclick=()=>run(()=>openLedger(active.id));
+$('cloud-request').onclick=()=>run(()=>requestAccess(requestId($('cloud-request-id').value),$('cloud-request-level').value));
+$('cloud-ask-edit').onclick=()=>run(()=>requestAccess(active.id,'editor'));
+$('cloud-share').onclick=()=>run(async()=>{let u=new URLObject(location.origin+location.pathname);u.searchParams.set('ledger',active.id);$('cloud-link').value=u.href;$('cloud-link-wrap').hidden=false;$('cloud-link').select();status('Copy the request link and send it to the intended person. It does not grant access.')});
+$('cloud-rename').onclick=()=>run(async()=>{let n=prompt('New ledger name:',active.name);if(n===null||!n.trim())return;await api('ledgers',{id:'eq.'+active.id},{method:'PATCH',body:{name:n.trim()}});active.name=n.trim();$('cloud-selected-title').textContent=active.name+' — '+access;await listLedgers()});
+$('cloud-send').onclick=()=>run(send);$('cloud-inbox').onclick=()=>run(inbox);
+window.addEventListener('beforeunload',e=>{if(dirty||noteDirty()||!$('entry').hidden){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{if(!dirty){clearSession()}});
+if(location.hash){history.replaceState(null,'',location.pathname+location.search);status('If you just confirmed your account, sign in. Recovery links require administrator configuration.')}
+clearLedger();
+})("https://dwclnbxglwtmzxvllboq.supabase.co","sb_publishable_ouPAVivdC-JjSiyFBdbsUw_orld1V6c");
+</script></body></html>
