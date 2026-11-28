@@ -1,0 +1,1 @@
+alter table public.chat_identity_keys drop constraint chat_identity_keys_wrapped_key_check; alter table public.chat_identity_keys add constraint chat_identity_keys_wrapped_key_check check(wrapped_key ~ '^[A-Za-z0-9_-]+$' and char_length(wrapped_key) between 100 and 2000);
