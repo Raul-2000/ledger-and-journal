@@ -20,7 +20,7 @@ window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
 window.testMessage='10000000-0000-4000-8000-000000000104';
 window.testContent={version:2,records:[],notes:[]};
-window.testRevision=1;window.testConflict=false;window.testIdentity=null;window.testPeerPair=null;
+window.testRevision=1;window.testConflict=false;window.testShare=null;window.testIdentity=null;window.testPeerPair=null;
 window.fetch=async (url,o={})=>{
  const u=new URL(url);let p=u.pathname, method=o.method||'GET',body=typeof o.body==='string'?JSON.parse(o.body):o.body;
  window.testCalls.push({p,method,body});
@@ -44,6 +44,11 @@ window.fetch=async (url,o={})=>{
  if(p==='/rest/v1/contacts'){
   if(method==='POST')window.testContacts=[{id:'10000000-0000-4000-8000-000000000105',sender_id:window.testOwner,recipient_id:window.testViewer,status:'pending'}];
   return res(window.testContacts);
+ }
+ if(p==='/rest/v1/rpc/share_ledger_with_contact'){
+  window.testShare=body;const id='10000000-0000-4000-8000-000000000198';
+  window.testDirect.push({id,sender_id:window.testOwner,recipient_id:body.target_contact,body:body.encrypted_message,attachment_name:null,created_at:'2026-11-28T10:03:00Z'});
+  return res(id);
  }
  if(p==='/rest/v1/direct_messages'){
   if(method==='POST'){window.testDirect.push({...body,id:window.testMessage,sender_id:window.testOwner,created_at:'2026-11-28T10:00:00Z'});return res(window.testDirect,201)}
@@ -138,6 +143,21 @@ const post=String.raw`
   await new Promise(r=>setTimeout(r,100));
   check(window.testDirect.length===3&&$('dm-text').value==='unsent offline draft','Offline Enter sent or cleared draft');
   delete navigator.onLine; $('dm-text').value='';
+  $('dm-request-ledger').click();check($('dm-text').value.includes('share the ledger'),'Request text not added');$('dm-text').value='';
+  $('dm-ledger').value=window.testLedger;$('dm-permission').value='editor';$('dm-share').click();
+  await wait(()=>window.testShare&&$('dm-history').textContent.includes('Editor access'));
+  check(window.testShare.target_ledger===window.testLedger&&window.testShare.target_contact===window.testViewer&&window.testShare.permission==='editor','Share RPC arguments incorrect');
+  const [,siv,scipher]=window.testShare.encrypted_message.split('.');
+  const sharePayload=JSON.parse(dec.decode(await subtle.decrypt({name:'AES-GCM',iv:un(siv),additionalData:aad2(window.testOwner,window.testViewer)},peerKey,un(scipher))));
+  check(sharePayload.share.ledgerId===window.testLedger&&sharePayload.share.role==='editor','Recipient cannot decrypt share card');
+  await new Promise(r=>setTimeout(r,250));
+  $('dm-history').querySelector('.shared-ledger-card button').click();
+  await wait(()=>!$('page-workspace').hidden);
+  await new Promise(r=>setTimeout(r,250));
+  window.testContent.records[0].amount=4321;window.testRevision=4;
+  await wait(()=>$('app-sync-state').textContent.includes('revision 4')&&$('ledger').textContent.includes('4,321'));
+  check(window.testContent.records.length===2,'Remote refresh modified ledger rows');
+  
   
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
@@ -167,7 +187,7 @@ async function browserTest(){
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
   let state;for(let i=0;i<300;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: Enter-to-send, Shift+Enter, offline draft, hidden legacy history, automatic encryption and ledger workflows passed.');
+  console.log('Browser smoke: direct sharing, encrypted ledger card, remote revision synchronization and previous chat/ledger checks passed.');
  }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});
