@@ -13,7 +13,7 @@ assert(!/localStorage\.|sessionStorage\.|sb_secret_/.test(src));
 console.log('JavaScript syntax, CSP and memory-only checks passed.');
 const pre=String.raw`
 window.testCalls=[];
-window.testRows=[];
+window.testRows=[];window.testDirect=[];window.testProfile=null;window.testContacts=[];
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
@@ -26,6 +26,20 @@ window.fetch=async (url,o={})=>{
  const res=(v,status=200)=>new Response(v===null?null:JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
  if(p==='/auth/v1/token')return res({access_token:'test-token',refresh_token:'test-refresh',expires_in:3600,user:{id:window.testOwner,email:'test@example.invalid'}});
  if(p==='/auth/v1/logout')return res(null,204);
+ if(p==='/rest/v1/profiles'){
+  if(method==='POST'||method==='PATCH'){window.testProfile={user_id:window.testOwner,...body};return res([window.testProfile]);}
+  if(u.searchParams.get('user_id')?.startsWith('in.'))return res([{user_id:window.testViewer,username:'testfriend',display_name:'Test Friend'}]);
+  return res(window.testProfile?[window.testProfile]:[]);
+ }
+ if(p==='/rest/v1/rpc/find_username')return res([{user_id:window.testViewer,username:'testfriend',display_name:'Test Friend'}]);
+ if(p==='/rest/v1/contacts'){
+  if(method==='POST')window.testContacts=[{id:'10000000-0000-4000-8000-000000000105',sender_id:window.testOwner,recipient_id:window.testViewer,status:'pending'}];
+  return res(window.testContacts);
+ }
+ if(p==='/rest/v1/direct_messages'){
+  if(method==='POST'){window.testDirect.push({...body,id:window.testMessage,sender_id:window.testOwner,created_at:'2026-11-28T10:00:00Z'});return res(window.testDirect,201)}
+  return res(window.testDirect);
+ }
  if(p==='/rest/v1/ledgers')return res([{id:window.testLedger,name:'Test ledger',owner_id:window.testOwner}]);
  if(p==='/rest/v1/ledger_members')return res([{ledger_id:window.testLedger,user_id:window.testViewer,access_level:'viewer'}]);
  if(p==='/rest/v1/ledger_contents'){
@@ -48,15 +62,15 @@ const post=String.raw`
   check(document.querySelector('.shell').hidden,'Ledger visible before authentication');
   $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';
   $('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));
-  await wait(()=>$('cloud-ledger-list').options.length===2);
-  $('cloud-ledger-list').value=window.testLedger;$('cloud-open').click();
-  await wait(()=>$('cloud-peer').options.length===2);
+  await wait(()=>$('cloud-status').textContent.includes('workspace is ready'));
+  $('app-recent').querySelector('button').click();
+  await wait(()=>$('cloud-peer').options.length===2&&$('cloud-messages').textContent.includes('No messages'));
   check(!document.querySelector('.shell').hidden,'Ledger not visible');
-  $('add').click();$('f-month').value='2026-11';$('f-day').value='28';$('f-payee').value='Synthetic test';$('f-method').value='Cash';$('f-amount').value='100';$('payment-form').dispatchEvent(new Event('submit',{cancelable:true}));
+  document.querySelector('[data-ledger-tab=payments]').click();$('add').click();$('f-month').value='2026-11';$('f-day').value='28';$('f-payee').value='Synthetic test';$('f-method').value='Cash';$('f-amount').value='100';$('payment-form').dispatchEvent(new Event('submit',{cancelable:true}));
   check(!$('cloud-save').disabled,'Payment not marked dirty');
   $('cloud-save').click();await wait(()=>window.testRevision===2&&$('cloud-save').disabled);
   check(window.testContent.records[0].amount===100,'Payment not saved');
-  $('cloud-peer').value=window.testViewer;$('cloud-generate-key').click();$('cloud-message').value='private synthetic text';$('cloud-send').click();
+  document.querySelector('[data-ledger-tab=chat]').click();$('cloud-peer').value=window.testViewer;$('cloud-generate-key').click();$('cloud-message').value='private synthetic text';$('cloud-send').click();
   await wait(()=>window.testRows.length===1&&$('cloud-messages').textContent.includes('private synthetic text'));
   check(window.testRows[0].body.startsWith('lj-e2ee-v1.'),'Encrypted envelope missing');
   check(!JSON.stringify(window.testRows).includes('private synthetic text'),'Plaintext uploaded');
@@ -64,9 +78,20 @@ const post=String.raw`
   $('cloud-key').value='0'.repeat(64);$('cloud-inbox').click();
   await wait(()=>$('cloud-messages').textContent.includes('Encrypted message'));
   check(!$('cloud-messages').textContent.includes('private synthetic text'),'Wrong key revealed message');
-  $('cloud-logout').click();await wait(()=>$('cloud-account').hidden);
+  $('app-menu-profile').click();check(!$('page-settings').hidden,'Settings not visible');
+  $('app-display-name').value='Test Account';$('app-username').value='testaccount';$('app-discoverable').checked=true;$('app-profile-form').dispatchEvent(new Event('submit',{cancelable:true}));
+  await wait(()=>$('app-account-name').textContent==='Test Account');
+  document.querySelector('[data-page=people]').click();await wait(()=>$('app-incoming').textContent.includes('No pending'));
+  $('app-search-handle').value='testfriend';$('app-user-search').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('app-search-results').textContent.includes('Test Friend'));
+  $('app-search-results').querySelector('button').click();await wait(()=>$('app-outgoing').textContent.includes('Test Friend'));
+  window.testContacts[0].status='accepted';$('app-contacts-refresh').click();await wait(()=>$('app-contacts').textContent.includes('Test Friend'));
+  $('app-contacts').querySelector('button').click();await wait(()=>$('dm-history').textContent.includes('No messages'));
+  $('dm-generate').click();$('dm-text').value='direct secret';$('dm-send').click();await wait(()=>window.testDirect.length===1&&$('dm-history').textContent.includes('direct secret'));
+  check(!JSON.stringify(window.testDirect).includes('direct secret'),'Direct message plaintext leak');
+  check(!JSON.stringify(window.testCalls).includes($('dm-key').value),'Direct key uploaded');
+  $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
-  check(!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
+  check(!$('dm-key').value&&!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
   document.body.setAttribute('data-smoke','PASS');
  }catch(e){document.body.setAttribute('data-smoke','FAIL');document.body.setAttribute('data-error',e.message);console.error(e)}
 })();
@@ -81,5 +106,5 @@ try{
  const chrome=process.env.CHROME_BIN||'google-chrome';
  const dom=cp.execFileSync(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--user-data-dir='+path.join(dir,'chrome'),'--virtual-time-budget=15000','--dump-dom','file://'+page],{encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024,stdio:['ignore','pipe','pipe']});
  assert(dom.includes('data-smoke="PASS"'),dom.match(/data-error="([^"]*)"/)?.[1]||'Browser smoke test did not complete');
- console.log('Browser smoke: mocked authentication, payment save, encrypted messaging, wrong-key rejection and logout passed.');
+ console.log('Browser smoke: profile, contacts, navigation, ledger save, ledger/direct encryption and logout passed.');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
