@@ -215,14 +215,21 @@ const post=String.raw`
   document.querySelector('[data-page=messages]').click();await wait(()=>!$('page-messages').hidden);await new Promise(r=>setTimeout(r,250));
   let incoming=[...$('dm-history').querySelectorAll('.chat-bubble')].find(b=>b.textContent.includes('reply from independent peer'));
   check(incoming&&!incoming.textContent.includes('Delete for everyone'),'Recipient got unsend control');
+  const incomingMenu=incoming.querySelector('details.chat-options');
+  check(incomingMenu&&!incomingMenu.open&&getComputedStyle(incomingMenu.querySelector('.chat-option-list')).display==='none','Deletion options visible by default');
+  incomingMenu.querySelector('summary').click();check(incomingMenu.open,'Message menu did not open');
+  await new Promise(r=>setTimeout(r,4300));check(incomingMenu.isConnected&&incomingMenu.open,'Polling closed message menu');
   [...incoming.querySelectorAll('button')].find(b=>b.textContent==='Delete for me').click();await wait(()=>!$('dm-history').textContent.includes('reply from independent peer'));
   check(window.testDirect.some(m=>m.hiddenForMe&&m.sender_id===window.testViewer),'Private deletion not saved');
   let outgoing=[...$('dm-history').querySelectorAll('.chat-bubble')].find(b=>b.textContent.includes('direct secret'));
+  const outgoingMenu=outgoing.querySelector('details.chat-options');outgoingMenu.querySelector('summary').click();check(outgoingMenu.open,'Outgoing menu did not open');
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));check(!outgoingMenu.open,'Escape did not close menu');
+  outgoingMenu.querySelector('summary').click();
   [...outgoing.querySelectorAll('button')].find(b=>b.textContent==='Delete for everyone').click();await wait(()=>!$('dm-history').textContent.includes('direct secret'));
   check(window.testDeletion.some(m=>m.everyone===true),'Unsend RPC missing');
-  $('dm-clear-chat').click();await wait(()=>$('dm-history').textContent.includes('No messages yet'));
+  const chatMenu=$('dm-clear-chat').closest('details');check(chatMenu&&!chatMenu.open,'Chat menu not collapsed');chatMenu.querySelector('summary').click();check(chatMenu.open,'Chat menu not opened');$('dm-clear-chat').click();await wait(()=>$('dm-history').textContent.includes('No messages yet'));
   check(window.testDirect.every(m=>m.hiddenForMe),'Clear history failed');
-  $('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(!$('dm-contacts').querySelector('.conversation-btn'),'Deleted conversation still listed');check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
+  chatMenu.querySelector('summary').click();$('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(!$('dm-contacts').querySelector('.conversation-btn'),'Deleted conversation still listed');check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
@@ -254,7 +261,7 @@ async function browserTest(){
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
   let state;for(let i=0;i<600;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: privacy audiences, selected contacts, message deletion, chat clearing, appearance and collaboration passed.');
+  console.log('Browser smoke: three-dot menus, polling stability, privacy, message deletion, chat clearing, appearance and collaboration passed.');
  }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});
