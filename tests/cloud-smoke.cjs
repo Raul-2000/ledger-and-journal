@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const cp = require('node:child_process');
 const os = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
 const src = fs.readFileSync('cloud.html', 'utf8');
 const scripts = Array.from(src.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1]);
 assert.equal(scripts.length,3);
@@ -25,6 +26,9 @@ window.fetch=async (url,o={})=>{
  const u=new URL(url);let p=u.pathname, method=o.method||'GET',body=typeof o.body==='string'?JSON.parse(o.body):o.body;
  window.testCalls.push({p,method,body});
  const res=(v,status=200)=>new Response(v===null?null:JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
+ if(p==='/auth/v1/recover'){window.testRecoveryRequest={body,redirect:u.searchParams.get('redirect_to')};return res(null,204)}
+ if(p==='/auth/v1/verify'){window.testVerified=body;return res({access_token:'test-recovery-token'})}
+ if(p==='/auth/v1/user'){if(o.headers.Authorization!=='Bearer test-recovery-token')return res({error_code:'bad_jwt'},401);if(method==='PUT')window.testNewPassword=body.password;return res({id:window.testOwner,email:'test@example.invalid'})}
  if(p==='/auth/v1/token')return res({access_token:'test-token',refresh_token:'test-refresh',expires_in:3600,user:{id:window.testOwner,email:'test@example.invalid'}});
  if(p==='/auth/v1/logout')return res(null,204);
  if(p==='/rest/v1/chat_identity_keys'){
@@ -119,6 +123,18 @@ const post=String.raw`
  const $=id=>document.getElementById(id), check=(v,m)=>{if(!v)throw Error(m)}, wait=async(fn)=>{for(let i=0;i<300;i++){if(fn())return;await new Promise(r=>setTimeout(r,30))}throw Error('Timeout: '+$('cloud-status').textContent)};
  try{
   check(document.querySelector('.shell').hidden,'Ledger visible before authentication');
+  await wait(()=>$('cloud-reset-form').hidden===false);
+  check(!$('auth-shell').hidden&&$('cloud-account').hidden&&!location.hash&&!location.search,'Recovery screen or URL cleanup failed');
+  if(window.testVerified)check(window.testVerified.type==='recovery'&&window.testVerified.token_hash==='test-hash','Token hash verification incorrect');
+  $('cloud-new-password').value='NewPassword123!';$('cloud-new-confirm').value='WrongPassword123!';$('cloud-reset-form').dispatchEvent(new Event('submit',{cancelable:true}));
+  await wait(()=>$('auth-feedback').textContent.includes('Passwords do not match'));check(!window.testNewPassword,'Mismatched password accepted');
+  $('cloud-new-confirm').value='NewPassword123!';$('cloud-reset-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('auth-feedback').textContent.includes('Password changed successfully'));
+  check(window.testNewPassword==='NewPassword123!'&&!$('cloud-login').hidden&&$('cloud-account').hidden,'Recovery update or sign-in return failed');
+  $('cloud-recover').click();check(!$('cloud-forgot-form').hidden,'Forgot password form not available');
+  $('cloud-recover-email').value='test@example.invalid';$('cloud-forgot-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('auth-feedback').textContent.includes('reset link has been requested'));
+  check(window.testRecoveryRequest.body.email==='test@example.invalid'&&window.testRecoveryRequest.redirect==='https://raul-2000.github.io/ledger-and-journal/cloud.html','Reset request or redirect failed');
+  $('cloud-recover-back').click();check(!$('cloud-login').hidden,'Back to sign in failed');
+  const toggle=document.querySelector('[data-password=cloud-password]');toggle.click();check($('cloud-password').type==='text','Show password failed');toggle.click();check($('cloud-password').type==='password','Hide password failed');
   $('cloud-email').value='test@example.invalid';$('cloud-password').value='TestPassword123!';
   $('cloud-login').dispatchEvent(new Event('submit',{cancelable:true}));
   await wait(()=>$('cloud-status').textContent.includes('workspace is ready'));
@@ -257,7 +273,8 @@ const post=String.raw`
   const mediaData=new DataTransfer();mediaData.items.add(new File([photo],'post.png',{type:'image/png'}));$('post-file').files=mediaData.files;
   $('post-form').dispatchEvent(new Event('submit',{cancelable:true}));await wait(()=>$('feed-list').textContent.includes('Photo post')&&!$('post-compose-dialog').open);await new Promise(r=>setTimeout(r,100));
   let postCard=$('feed-list').querySelector('.social-post');check(postCard.textContent.includes('Photo post')&&window.testMedia.size===1,'Media upload or timeline order failed');
-  [...postCard.querySelectorAll('button')].find(b=>b.textContent==='View photo').click();await wait(()=>postCard.querySelector('.post-media-preview img'));await new Promise(r=>setTimeout(r,100));
+  postCard.scrollIntoView();await wait(()=>postCard.querySelector('.post-media-preview img'));await new Promise(r=>setTimeout(r,100));
+  check(!postCard.textContent.includes('View photo')&&postCard.querySelector('.post-options button')?.textContent==='Download photo'&&!postCard.querySelector('.post-attachment button'),'Download placement or automatic preview failed');
   check(postCard.querySelector('.post-media-preview img').src.startsWith('blob:'),'Media not rendered privately');
   [...postCard.querySelectorAll('button')].find(b=>b.textContent.includes('Like')).click();await wait(()=>postCard.textContent.includes('1 likes'));await new Promise(r=>setTimeout(r,100));
   [...postCard.querySelectorAll('button')].find(b=>b.textContent==='Comment').click();await wait(()=>$('post-comments-dialog').open);await new Promise(r=>setTimeout(r,100));
@@ -291,20 +308,22 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ledger-smoke-'));
 const page=path.join(dir,'test.html');
 fs.writeFileSync(page,html);
 async function browserTest(){
+ const server=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html)});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const pageUrl='http://127.0.0.1:'+server.address().port+'/test.html'+(process.argv.includes('--token-hash')?'?type=recovery&token_hash=test-hash':'#type=recovery&access_token=test-recovery-token');
  const chrome=process.env.CHROME_BIN||'google-chrome',profile=path.join(dir,'chrome');
- const proc=cp.spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,'file://'+page],{stdio:'ignore'});
+ const proc=cp.spawn(chrome,['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--disable-extensions','--no-first-run','--remote-debugging-port=0','--user-data-dir='+profile,pageUrl],{stdio:'ignore'});
  let socket;
  const delay=ms=>new Promise(r=>setTimeout(r,ms));
  try{
   let port;for(let i=0;i<250;i++){try{port=Number(fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0]);if(port)break}catch(e){}await delay(100)}
   assert(port,'Chrome debug port unavailable');
-  let target;for(let i=0;i<100;i++){const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.startsWith('file:'));if(target)break;await delay(100)}
+  let target;for(let i=0;i<100;i++){const targets=await(await fetch('http://127.0.0.1:'+port+'/json/list')).json();target=targets.find(t=>t.type==='page'&&t.url.startsWith('http://127.0.0.1:'));if(target)break;await delay(100)}
   assert(target,'Browser test page not found');
   socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true})});
   let counter=0;const call=(method,params)=>new Promise((resolve,reject)=>{let id=++counter;const listener=e=>{let d=JSON.parse(e.data);if(d.id!==id)return;socket.removeEventListener('message',listener);d.error?reject(Error(d.error.message)):resolve(d.result)};socket.addEventListener('message',listener);socket.send(JSON.stringify({id,method,params}))});
   let state;for(let i=0;i<900;i++){const r=await call('Runtime.evaluate',{expression:"({result:document.body?.getAttribute('data-smoke'),error:document.body?.getAttribute('data-error'),status:document.getElementById('cloud-status')?.textContent,chat:document.getElementById('dm-crypto-status')?.textContent})",returnByValue:true});state=r.result.value;if(state?.result)break;await delay(100)}
   assert.equal(state?.result,'PASS',JSON.stringify(state));
-  console.log('Browser smoke: posts, media, chronological timeline, likes, comments, encrypted post share, private post deletion and previous collaboration passed.');
- }finally{socket?.close();proc.kill();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
+  console.log('Browser smoke: password recovery, empty recovery response, password visibility, automatic media, download menu and previous collaboration passed.');
+ }finally{socket?.close();proc.kill();server.close();await delay(300);fs.rmSync(dir,{recursive:true,force:true})}
 }
 browserTest().catch(e=>{console.error(e);process.exitCode=1});
