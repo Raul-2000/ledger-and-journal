@@ -62,7 +62,7 @@ window.fetch=async (url,o={})=>{
  if(p==='/rest/v1/rpc/can_share_post')return res(true);
  if(p==='/rest/v1/profile_visibility')return res(window.testPrivacy);
  if(p==='/rest/v1/rpc/save_profile_privacy'){window.testPrivacy=body.rules;return res(body.rules.length);}
- if(p==='/rest/v1/rpc/read_profile_card'&&body.target===window.testStranger)return res(null);
+ if(p==='/rest/v1/rpc/read_profile_card'&&body.target===window.testStranger)return new Response('null',{status:200,headers:{'Content-Type':'application/json'}});
  if(p==='/rest/v1/rpc/read_profile_card')return res({user_id:window.testViewer,username:'testfriend',display_name:'Test Friend',designation:'Test Engineer',bio:'Contact bio'});
  if(p==='/rest/v1/rpc/read_contact_cards')return res([{user_id:window.testViewer,designation:'Test Engineer',bio:'Contact bio'}]);
  if(p==='/rest/v1/rpc/manage_chat_message'){
