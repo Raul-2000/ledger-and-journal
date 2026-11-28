@@ -179,6 +179,8 @@ Long PNG reports may be exported as a ZIP of page images. Keep encrypted backups
 
 ## Privacy and security
 
+Read the [privacy and acceptable-use notice](https://raul-2000.github.io/ledger-and-journal/privacy.html). Formal production terms and a private support contact remain launch requirements.
+
 - Cloud access is authenticated through Supabase, with database row-level security and private media storage.
 - New direct chat messages and attachments are encrypted in the browser. Ledger chat uses a separate manually shared key.
 - Cloud financial records, posts, and post media are **not end-to-end encrypted**. The service can access their stored contents; message metadata also remains visible to the service.
@@ -201,6 +203,10 @@ The frontend uses native HTML, CSS, and JavaScript, including Web Crypto and Can
 | [index.html](index.html) | Standalone offline payment register and journal |
 | [learn.html](learn.html) and [learn.js](learn.js) | Public learning centre and article filters |
 | [supabase/functions/finance-ai/index.ts](supabase/functions/finance-ai/index.ts) | Authenticated server-side Gemini proxy |
+| [supabase/migrations/](supabase/migrations/) | Applied database schema migration history (no production records) |
+| [supabase/tests/production-access.sql](supabase/tests/production-access.sql) | Rollback-only database access and quota integration test |
+| [docs/PRODUCTION.md](docs/PRODUCTION.md) | Administrator release, backups, restore and security runbook |
+| [privacy.html](privacy.html) | Public preview privacy and acceptable-use notice |
 | [CLOUD_PREVIEW.md](CLOUD_PREVIEW.md) | Technical notes, deployment configuration, security limitations, and development history |
 | [tests/](tests/) | Automated tests for authentication, layout, collaboration, messaging, posts, sessions, learning filters and Gemini proxy behaviour |
 | [.github/workflows/](.github/workflows/) | Automated GitHub checks |
@@ -216,7 +222,7 @@ The live website is already configured. For a separately hosted instance:
 5. The default model in the source is `gemini-3.5-flash-lite`. An administrator can override it with the optional `GEMINI_MODEL` secret using a supported model ID.
 6. Test a verified account, successful response, unauthenticated rejection and quota enforcement. Review [Google API pricing and limits](https://ai.google.dev/gemini-api/docs/pricing) and set appropriate project-level spending controls.
 
-The source repository does not yet contain a complete reproducible database migration bundle for a new cloud deployment. Existing database configuration must be reproduced securely before self-hosting the cloud features.
+The repository contains all 19 applied schema migrations in [supabase/migrations/](supabase/migrations/). Fresh-instance migration replay is still to be verified. Do not rerun these migrations manually on the live database.
 
 ### Running locally and contributing
 
@@ -232,6 +238,7 @@ Open `index.html` for offline use. To host your own cloud instance, use a separa
 Run the existing checks with Node.js and Google Chrome:
 
 ```bash
+node tests/repository-safety.cjs
 node tests/learn.cjs
 node tests/auth-layout.cjs
 node tests/cloud-smoke.cjs
@@ -242,7 +249,9 @@ Automated browser and Gemini proxy tests use simulated API responses. A successf
 
 ## Production readiness
 
-The current release is a functional hosted preview. Before declaring a production release, complete live multi-account and storage validation, independent security review, authentication and abuse-prevention checks, recovery and backup testing, deployment reproducibility, monitoring and incident-response planning, and review of privacy notices and provider costs. No production certification is claimed.
+The current release is a functional hosted preview with production hardening applied. Database row-level security and private storage have been reviewed; rollback-only database tests passed for viewer/editor/outsider permissions, private posts, encrypted-envelope messaging, attachment authorization, access revocation and daily ledger limits. Additional server-side insert limits apply to new ledgers (20/day), contacts (30/day), direct messages (300/day), ledger messages (300/day), post drafts (30/day), comments (100/day), invitations (30/day), and ledger access requests (30/day), per account per UTC day.
+
+Before declaring a production release, complete [the production operations checklist](docs/PRODUCTION.md), including real multi-account browser/email/storage tests, encrypted database and storage backup plus staging restore, fresh-instance migration replay, independent security review, private support and privacy-request channel, finalized terms, monitoring and provider cost review. No paid upgrade or production certification is claimed.
 
 Report bugs or suggest improvements through [GitHub Issues](https://github.com/Raul-2000/ledger-and-journal/issues). Include the edition, device/browser, steps to reproduce, and any relevant error message. Remove personal records, credentials, chat keys, and session tokens from screenshots or logs.
 
