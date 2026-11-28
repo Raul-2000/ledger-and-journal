@@ -1,0 +1,1 @@
+drop policy ledgers_read on public.ledgers; create policy ledgers_read on public.ledgers for select to authenticated using(ledger_private.is_account() and (owner_id=(select auth.uid()) or ledger_private.can_read(id)));
