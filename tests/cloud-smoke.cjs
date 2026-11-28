@@ -14,7 +14,7 @@ const offline=fs.readFileSync('index.html','utf8');assert(offline.includes('href
 console.log('JavaScript syntax, CSP and memory-only checks passed.');
 const pre=String.raw`
 window.testCalls=[];
-window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];
+window.testRows=[];window.testDirect=[];window.testProfile=null;window.testDetails=null;window.testPrefs=null;window.testContacts=[];window.testPrivacy=[];window.testDeletion=[];window.testHiddenChats=[];
 window.testLedger='10000000-0000-4000-8000-000000000101';
 window.testOwner='10000000-0000-4000-8000-000000000102';
 window.testViewer='10000000-0000-4000-8000-000000000103';
@@ -44,6 +44,9 @@ window.fetch=async (url,o={})=>{
   if(n<0)return res(0);if(body.everyone)list.splice(n,1);else list[n].hiddenForMe=true;
   window.testDeletion.push(body);return res(1);
  }
+ if(p==='/rest/v1/rpc/hidden_chat_peers')return res(window.testHiddenChats.filter(peer=>!window.testDirect.some(m=>!m.hiddenForMe&&m.body.startsWith('lj-e2ee-v2.')&&(m.sender_id===peer||m.recipient_id===peer))).map(peer_id=>({peer_id})));
+ if(p==='/rest/v1/hidden_direct_chats'&&method==='DELETE'){window.testHiddenChats=[];return res([]);}
+ if(p==='/rest/v1/rpc/delete_direct_chat'){window.testHiddenChats=[body.peer];let n=0;for(const m of window.testDirect)if(!m.hiddenForMe){m.hiddenForMe=true;n++}return res(n);}
  if(p==='/rest/v1/rpc/clear_chat_history'){
   const list=body.kind==='direct'?window.testDirect:window.testRows;let n=0;for(const m of list)if(!m.hiddenForMe){m.hiddenForMe=true;n++;}
   window.testDeletion.push(body);return res(n);
@@ -219,7 +222,7 @@ const post=String.raw`
   check(window.testDeletion.some(m=>m.everyone===true),'Unsend RPC missing');
   $('dm-clear-chat').click();await wait(()=>$('dm-history').textContent.includes('No messages yet'));
   check(window.testDirect.every(m=>m.hiddenForMe),'Clear history failed');
-  $('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
+  $('dm-delete-chat').click();await wait(()=>$('dm-thread').hidden);check(!$('dm-contacts').querySelector('.conversation-btn'),'Deleted conversation still listed');check(window.testContacts.length===1&&window.testContent.records.length===2,'Clear removed unrelated data');
   $('app-menu-logout').click();await wait(()=>$('cloud-account').hidden);
   check(document.querySelector('.shell').hidden,'Ledger visible after logout');
   check(!$('dm-history').textContent&&!$('cloud-key').value&&!$('cloud-messages').textContent&&!$('ledger').textContent.includes('Synthetic test'),'Logout left private content');
